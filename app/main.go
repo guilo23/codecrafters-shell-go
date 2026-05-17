@@ -6,16 +6,15 @@ import (
 	"os"
 	"strings"
 )
-builting := [string]bool{
+var _ = fmt.Print
+
+func main() {
+
+	builting := [string]bool{
 	"echo": true,
 	"type": true,
 	"exit": true,
 }
-
-
-var _ = fmt.Print
-
-func main() {
 	reader := bufio.NewReader(os.Stdin)
 	for{
 		fmt.Print("$ ")
