@@ -10,12 +10,14 @@ import (
 var _ = fmt.Print
 
 func main() {
-	 fmt.Print("$ ")
+	for{
+		fmt.Print("$ ")
 
-	 command,err := bufio.NewReader(os.Stdin).ReadString('\n')
-	 if err != nil {
-		fmt.Fprintln(os.Stderr, "Error reading command:", err)
-		os.Exit(1)
-	 }
-	 fmt.Println(command[:len(command)-1] +": command not found")
+		command,err := bufio.NewReader(os.Stdin).ReadString('\n')
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Error reading command:", err)
+			os.Exit(1)
+		}
+		fmt.Println(command[:len(command)-1] +": command not found")
+	}
 }
