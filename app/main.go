@@ -6,7 +6,7 @@ import (
 	"os"
 )
 
-// Ensures gofmt doesn't remove the "fmt" import in stage 1 (feel free to remove this!)
+
 var _ = fmt.Print
 
 func main() {
@@ -19,9 +19,10 @@ func main() {
 			fmt.Fprintln(os.Stderr, "Error reading command:", err)
 			os.Exit(1)
 		}
-		if command == "exit\n" {
+		command = strings.TrimSpace(command)
+		if command == "exit" {
 			os.Exit(0)
 		}
-		fmt.Println(command[:len(command)-1] +": command not found")
+		fmt.Println(command + ": command not found")
 	}
 }
