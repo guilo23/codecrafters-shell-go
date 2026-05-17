@@ -24,6 +24,10 @@ func main() {
 		if command == "exit" {
 			os.Exit(0)
 		}
+		commandParts := strings.
+		if commandParts[0] == "echo" {
+			fmt.println(commandParts[1:])
+		}
 		fmt.Println(command + ": command not found")
 	}
 }
