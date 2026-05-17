@@ -10,7 +10,7 @@ var _ = fmt.Print
 
 func main() {
 
-	builting := [string]bool{
+	builting := map[string]bool{
 	"echo": true,
 	"type": true,
 	"exit": true,
