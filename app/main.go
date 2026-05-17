@@ -11,9 +11,8 @@ var _ = fmt.Print
 
 func main() {
 	reader := bufio.NewReader(os.Stdin)
-	fmt.Print("$ ")
 	for{
-		
+		fmt.Print("$ ")
 
 		command,err := reader.ReadString('\n')
 		if err != nil {
