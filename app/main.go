@@ -23,12 +23,10 @@ func main() {
 		command = strings.TrimSpace(command)
 		if command == "exit" {
 			os.Exit(0)
-		}
-		commandParts := strings.Fields(command)
-		if commandParts[0] == "echo" {
-			fmt.Fprintln(os.Stdout, strings.Join(commandParts[1:], " "))
-			continue
-		}
+		} else if strings.HasPrefix(command, "echo ") {
+			fmt.Println(command[5:])
+		} else {
 		fmt.Println(command + ": command not found")
+		}
 	}
 }
