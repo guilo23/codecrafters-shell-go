@@ -26,7 +26,7 @@ func main() {
 		}
 		commandParts := strings.Fields(command)
 		if commandParts[0] == "echo" {
-			fmt.Fprintln("%s",commandParts[1:])
+			fmt.Fprintln(os.Stdout, strings.Join(commandParts[1:], " "))
 		}
 		fmt.Println(command + ": command not found")
 	}
