@@ -25,6 +25,9 @@ func main() {
 			os.Exit(0)
 		} else if strings.HasPrefix(command, "echo ") {
 			fmt.Println(command[5:])
+		}
+		else if strings.HasPrefix(command,"type ") {
+			fmt.Println(command[5:] + "is a shell builtin")
 		} else {
 		fmt.Println(command + ": command not found")
 		}
