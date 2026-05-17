@@ -34,7 +34,7 @@ func main() {
 				if  builting[arg] {
 					fmt.Println(arg + " is a shell builtin")
 				} else{
-					fmt.Println(arg + " command not found")
+					fmt.Println(arg + ": command not found")
 				}
 			} else {
 				fmt.Println(command + ": command not found")
