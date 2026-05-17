@@ -6,6 +6,11 @@ import (
 	"os"
 	"strings"
 )
+builting := [string]bool{
+	"echo": true,
+	"type": true,
+	"exit": true,
+}
 
 
 var _ = fmt.Print
@@ -26,9 +31,14 @@ func main() {
 		} else if strings.HasPrefix(command, "echo ") {
 			fmt.Println(command[5:])
 		} else if strings.HasPrefix(command,"type ") {
-			fmt.Println(command[5:] + " is a shell builtin")
-		} else {
-		fmt.Println(command + ": command not found")
+			arg := strings.TrimSpace(command[5:])
+				if  builting[arg] {
+					fmt.Println(arg + " is a shell builtin")
+				} else{
+					fmt.Println(arg + " command not found")
+				}
+			} else {
+				fmt.Println(command + ": command not found")
 		}
 	}
 }
