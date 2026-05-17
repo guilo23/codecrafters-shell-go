@@ -24,7 +24,7 @@ func main() {
 		if command == "exit" {
 			os.Exit(0)
 		}
-		commandParts := strings.
+		commandParts := strings.Fields(command)
 		if commandParts[0] == "echo" {
 			fmt.println(commandParts[1:])
 		}
