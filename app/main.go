@@ -29,7 +29,11 @@ func main() {
 		if command == "exit" {
 			os.Exit(0)
 		} else if strings.HasPrefix(command, "pwd  ") {
-			dir := os.Getwd()
+			dir,err := os.Getwd()
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "Error getting working directory:", err)
+				os.Exit(1)
+			}
 			fmt.Println(dir)
 		}else if strings.HasPrefix(command, "echo ") {
 			fmt.Println(command[5:])
