@@ -40,7 +40,7 @@ func main() {
 				}else{
 					fmt.Println(arg + ": not found")
 				}
-			} else if strings.HasPrefix(command, "pwd  ") {
+			} else if strings.HasPrefix(command, "pwd") {
 			dir,err := os.Getwd()
 			if err != nil {
 				fmt.Fprintln(os.Stderr, "Error getting working directory:", err)
