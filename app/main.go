@@ -28,7 +28,10 @@ func main() {
 		command = strings.TrimSpace(command)
 		if command == "exit" {
 			os.Exit(0)
-		} else if strings.HasPrefix(command, "echo ") {
+		} else if strings.HasPrefix(command, "pwd  ") {
+			dir := os.Getwd()
+			fmt.Println(dir)
+		}else if strings.HasPrefix(command, "echo ") {
 			fmt.Println(command[5:])
 		} else if strings.HasPrefix(command,"type ") {
 			arg := strings.TrimSpace(command[5:])
