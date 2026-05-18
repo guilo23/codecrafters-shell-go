@@ -39,13 +39,12 @@ func main() {
 				}else{
 					fmt.Println(arg + ": not found")
 				}
-			}
-			else if len(strings.Fields(command)) > 0{
+			} else if len(strings.Fields(command)) > 0{
 			args := strings.Fields(command)
 			fmt.Fprintln("Program was passed %d args (incluing program name)", len(args))
-			for arg := range args{
-				fmt.Printf("arg %d: %s\n", arg, args[arg])
-			}
+				for arg := range args{
+					fmt.Printf("arg %d: %s\n", arg, args[arg])
+				}
 			} else {
 				fmt.Println(command + ": command not found")
 		}
