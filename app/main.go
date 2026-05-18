@@ -15,6 +15,7 @@ func main() {
 	"echo": true,
 	"type": true,
 	"exit": true,
+	"pwd": true,
 }
 	reader := bufio.NewReader(os.Stdin)
 	for{
