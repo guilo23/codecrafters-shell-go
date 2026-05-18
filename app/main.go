@@ -28,13 +28,6 @@ func main() {
 		command = strings.TrimSpace(command)
 		if command == "exit" {
 			os.Exit(0)
-		} else if strings.HasPrefix(command, "pwd  ") {
-			dir,err := os.Getwd()
-			if err != nil {
-				fmt.Fprintln(os.Stderr, "Error getting working directory:", err)
-				os.Exit(1)
-			}
-			fmt.Println(dir)
 		}else if strings.HasPrefix(command, "echo ") {
 			fmt.Println(command[5:])
 		} else if strings.HasPrefix(command,"type ") {
@@ -46,6 +39,14 @@ func main() {
 				}else{
 					fmt.Println(arg + ": not found")
 				}
+			} else if {
+				strings.HasPrefix(command, "pwd  ") {
+			dir,err := os.Getwd()
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "Error getting working directory:", err)
+				os.Exit(1)
+			}
+			fmt.Println(dir)
 			} else if len(strings.Fields(command)) > 0{
 			args := strings.Fields(command)
 			cmd := exec.Command(args[0], args[1:]...)
