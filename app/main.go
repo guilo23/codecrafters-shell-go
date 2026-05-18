@@ -41,7 +41,7 @@ func main() {
 				}
 			} else if len(strings.Fields(command)) > 0{
 			args := strings.Fields(command)
-			fmt.Printf("Program was passed %d args (including program name): \n", len(args))
+			fmt.Printf("Program was passed %d args (including program name). \n", len(args))
 				for arg := range args{
 					fmt.Printf("arg %d: %s\n", arg, args[arg])
 				}
