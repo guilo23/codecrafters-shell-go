@@ -43,7 +43,7 @@ func main() {
 			args := strings.Fields(command)
 			fmt.Printf("Program was passed %d args (including program name). \n", len(args))
 				for arg := range args{
-					fmt.Printf("arg %d: %s\n", arg, args[arg])
+					fmt.Printf("Arg #%d: %s\n", arg, args[arg])
 				}
 			} else {
 				fmt.Println(command + ": command not found")
