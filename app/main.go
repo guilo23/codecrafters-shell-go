@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"bufio"
 	"os"
+	"os/exec"
 	"strings"
 )
 var _ = fmt.Print
@@ -33,7 +34,9 @@ func main() {
 			arg := strings.TrimSpace(command[5:])
 				if  builting[arg] {
 					fmt.Println(arg + " is a shell builtin")
-				} else{
+				}else if path,_ := exec.LookPath(arg); path != "" {
+					fmt.Println(arg + " is " + path)
+				}else{
 					fmt.Println(arg + ": not found")
 				}
 			} else {
