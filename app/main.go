@@ -41,13 +41,18 @@ func main() {
 				}
 			} else if len(strings.Fields(command)) > 0{
 			args := strings.Fields(command)
-			fmt.Printf("Program was passed %d args (including program name). \n", len(args))
-				for arg := range args{
-					if arg == 0 {
-						fmt.Printf("Arg #%d (program name): %s\n", arg, args[arg])
-					} else {	
-					fmt.Printf("Arg #%d: %s\n", arg, args[arg])
-				}
+			cmd := exec.Command(args[0], args[1:]...)
+
+			cmd.Stdout = os.Stdout
+
+			cmd.Stderr = os.Stderr
+
+			err := cmd.Run()
+
+			if err != nil {
+
+				fmt.Println(command + ": command not found")
+
 			}
 			} else {
 				fmt.Println(command + ": command not found")
