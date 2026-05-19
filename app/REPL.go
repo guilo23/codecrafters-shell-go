@@ -50,7 +50,11 @@ func SetCd(args []string) {
 	err := os.Chdir(args[0])
 
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "cd: %s: No such file or directory", args[0])
+		fmt.Fprintf(
+			os.Stderr,
+			"cd: %s: No such file or directory\n",
+			args[0],
+		)
 	}
 }
 func ExecuteCommand(args []string) {
