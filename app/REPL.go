@@ -16,7 +16,7 @@ var builting = map[string]bool{
 }
 
 func SetEcho(args []string) {
-	fmt.Println(strings.Join(args, ""))
+	fmt.Println(strings.Join(args, " "))
 }
 func SetType(args []string) {
 	if len(args) == 0 {
