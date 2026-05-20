@@ -19,14 +19,23 @@ func ParseInput(input string) ([]string, error) {
 	input = strings.TrimSuffix(input, "\n")
 	var commands []string
 	var actualArgs strings.Builder
-	var inSingleQuote = false
+	var quoteChar rune
 	runes := []rune(input)
 	for command := range runes {
-		if runes[command] == '\'' {
-			inSingleQuote = !inSingleQuote
-			continue
+		char := runes[command]
+		if char == '\'' || char == '"' {
+			if quoteChar == 0 {
+				// Abre o modo de aspas para esse caractere específico
+				quoteChar = char
+				continue
+			} else if quoteChar == char {
+				// Fecha o modo de aspas se encontrar o par correspondente
+				quoteChar = 0
+				continue
+			}
+			// Se encontrar uma '"' dentro de '\'' (ou vice-versa), trata como texto normal
 		}
-		if runes[command] == ' ' && !inSingleQuote {
+		if char == ' ' && quoteChar == 0 {
 			if actualArgs.Len() > 0 {
 				commands = append(commands, actualArgs.String())
 				actualArgs.Reset()
@@ -38,8 +47,8 @@ func ParseInput(input string) ([]string, error) {
 	if actualArgs.Len() > 0 {
 		commands = append(commands, actualArgs.String())
 	}
-	if inSingleQuote {
-		return nil, fmt.Errorf("Syntax error: unmatched single quote")
+	if quoteChar != 0 {
+		return nil, fmt.Errorf("Syntax error: unmatched %c", quoteChar)
 	}
 	return commands, nil
 }
