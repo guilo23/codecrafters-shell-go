@@ -35,7 +35,7 @@ func ParseInput(input string) ([]string, error) {
 		}
 		actualArgs.WriteRune(runes[command])
 	}
-	if len(commands) > 0 {
+	if actualArgs.Len() > 0 {
 		commands = append(commands, actualArgs.String())
 	}
 	if inSingleQuote {
