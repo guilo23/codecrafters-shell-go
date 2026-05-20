@@ -15,6 +15,35 @@ var builting = map[string]bool{
 	"pwd":  true,
 }
 
+func ParseInput(input string) ([]string, error) {
+	input = strings.TrimSuffix(input, "\n")
+	var commands []string
+	var actualArgs strings.Builder
+	var inSingleQuote = false
+	runes := []rune(input)
+	for command := range runes {
+		if runes[command] == '\'' {
+			inSingleQuote = !inSingleQuote
+			continue
+		}
+		if runes[command] == ' ' && !inSingleQuote {
+			if actualArgs.Len() > 0 {
+				commands = append(commands, actualArgs.String())
+				actualArgs.Reset()
+			}
+			continue
+		}
+		actualArgs.WriteRune(runes[command])
+	}
+	if len(commands) > 0 {
+		commands = append(commands, actualArgs.String())
+	}
+	if inSingleQuote {
+		return nil, fmt.Errorf("Syntax error: unmatched single quote")
+	}
+	return commands, nil
+}
+
 func SetEcho(args []string) {
 	fmt.Println(strings.Join(args, " "))
 }

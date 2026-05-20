@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"fmt"
 	"os"
-	"strings"
 )
 
 var _ = fmt.Print
@@ -20,7 +19,11 @@ func main() {
 			fmt.Fprintln(os.Stderr, "Error reading command:", err)
 			os.Exit(1)
 		}
-		commands := strings.Fields(input)
+		commands, err := ParseInput(input)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Error parsing input:", err)
+			continue
+		}
 		if len(commands) == 0 {
 			continue
 		}
