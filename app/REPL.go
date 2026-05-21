@@ -20,9 +20,19 @@ func ParseInput(input string) ([]string, error) {
 	var commands []string
 	var actualArgs strings.Builder
 	var quoteChar rune
+	escaped := false
 	runes := []rune(input)
 	for command := range runes {
 		char := runes[command]
+		if escaped {
+			actualArgs.WriteRune(runes[char])
+			escaped = false
+			continue
+		}
+		if char == '\\' && quoteChar != '\'' {
+			escaped = true
+			continue
+		}
 		if char == '\'' || char == '"' {
 			if quoteChar == 0 {
 				// Abre o modo de aspas para esse caractere específico
