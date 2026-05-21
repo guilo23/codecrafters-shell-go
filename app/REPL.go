@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"strings"
@@ -15,61 +16,10 @@ var builting = map[string]bool{
 	"pwd":  true,
 }
 
-func ParseInput(input string) ([]string, error) {
-	input = strings.TrimSuffix(input, "\n")
-	var commands []string
-	var actualArgs strings.Builder
-	var quoteChar rune
-	escaped := false
-	runes := []rune(input)
-	for command := range runes {
-		char := runes[command]
-		if escaped {
-			actualArgs.WriteRune(runes[command])
-			escaped = false
-			continue
-		}
-		if char == '\\' && quoteChar != '\'' {
-			escaped = true
-			continue
-		}
-		if char == '\'' || char == '"' {
-			if quoteChar == 0 {
-				// Abre o modo de aspas para esse caractere específico
-				quoteChar = char
-				continue
-			} else if quoteChar == char {
-				// Fecha o modo de aspas se encontrar o par correspondente
-				quoteChar = 0
-				continue
-			}
-			// Se encontrar uma '"' dentro de '\'' (ou vice-versa), trata como texto normal
-		}
-		if char == ' ' && quoteChar == 0 {
-			if actualArgs.Len() > 0 {
-				commands = append(commands, actualArgs.String())
-				actualArgs.Reset()
-			}
-			continue
-		}
-		actualArgs.WriteRune(runes[command])
-	}
-	if escaped {
-		actualArgs.WriteRune('\\')
-	}
-	if actualArgs.Len() > 0 {
-		commands = append(commands, actualArgs.String())
-	}
-	if quoteChar != 0 {
-		return nil, fmt.Errorf("Syntax error: unmatched %c", quoteChar)
-	}
-	return commands, nil
-}
-
-func SetEcho(args []string) {
+func SetEcho(w io.Writer, args []string) {
 	fmt.Println(strings.Join(args, " "))
 }
-func SetType(args []string) {
+func SetType(w io.Writer, args []string) {
 	if len(args) == 0 {
 		fmt.Fprintln(os.Stderr, "type: missing argument")
 		return
@@ -82,7 +32,7 @@ func SetType(args []string) {
 		fmt.Println(args[0] + ": not found")
 	}
 }
-func SetPwd(args []string) {
+func SetPwd(w io.Writer, args []string) {
 	dir, err := os.Getwd()
 
 	if err != nil {
@@ -90,7 +40,7 @@ func SetPwd(args []string) {
 		return
 	}
 
-	fmt.Println(dir)
+	fmt.Println(w, dir)
 }
 func SetCd(args []string) {
 	if len(args) == 0 {
@@ -116,7 +66,7 @@ func SetCd(args []string) {
 		)
 	}
 }
-func ExecuteCommand(args []string) {
+func ExecuteCommand(args []string, stdout io.Writer) {
 	if len(args) == 0 {
 		return
 	}

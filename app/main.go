@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os"
 )
 
@@ -27,19 +28,37 @@ func main() {
 		if len(commands) == 0 {
 			continue
 		}
+
+		var outputTarget io.Writer = os.Stdout
+
+		limpo, arquivoDestino, temRedirect := checkRedirect(commands)
+		commands = limpo
+
+		if temRedirect {
+			file, err := os.OpenFile(arquivoDestino, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "Erro ao abrir arquivo", err)
+				continue
+			}
+			defer file.Close()
+			outputTarget = file
+		}
+		if len(commands) == 0 {
+			continue
+		}
 		switch commands[0] {
 		case "exit":
 			os.Exit(0)
 		case "pwd":
-			SetPwd(commands[1:])
+			SetPwd(outputTarget, commands[1:])
 		case "echo":
-			SetEcho(commands[1:])
+			SetEcho(outputTarget, commands[1:])
 		case "type":
-			SetType(commands[1:])
+			SetType(outputTarget, commands[1:])
 		case "cd":
 			SetCd(commands[1:])
 		default:
-			ExecuteCommand(commands)
+			ExecuteCommand(commands, outputTarget)
 		}
 	}
 }
