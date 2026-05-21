@@ -25,7 +25,7 @@ func ParseInput(input string) ([]string, error) {
 	for command := range runes {
 		char := runes[command]
 		if escaped {
-			actualArgs.WriteRune(runes[char])
+			actualArgs.WriteRune(runes[command])
 			escaped = false
 			continue
 		}
