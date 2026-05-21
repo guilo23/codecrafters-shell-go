@@ -54,6 +54,9 @@ func ParseInput(input string) ([]string, error) {
 		}
 		actualArgs.WriteRune(runes[command])
 	}
+	if escaped {
+		actualArgs.WriteRune('\\')
+	}
 	if actualArgs.Len() > 0 {
 		commands = append(commands, actualArgs.String())
 	}
