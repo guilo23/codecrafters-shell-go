@@ -53,24 +53,21 @@ func ParseInput(input string) ([]string, error) {
 	}
 	return commands, nil
 }
-func checkRedirect(commands []string) ([]string,string,bool){
-	for i,cmd := range commands {
-		if cmd == ">" || cmd == "1"{
-			if i+1 < len(commands){
-				arquivo := commands[i+1]
-				limpo:= append([]string{},commands[:i]...)
-				limpo = append(limpo,commands[i+2:]...)
-				return limpo,arquivo,true
-			}
-		}
-		if cmd == "1>" {
-			if i+1 < len(commands){
-				arquivo := commands[i+1]
-				limpo := append([]string{},commands[:i]...)
-				limpo = append(limpo,commands[i+2:]...)
-				return limpo,arquivo,true
-			}
-		}
+func extractRedirect(input string) (string, string, bool) {
+	var partes []string
+
+	if strings.Contains(input, "1>") {
+		partes = strings.SplitN(input, "1>", 2)
+	} else if strings.Contains(input, ">") {
+		partes = strings.SplitN(input, ">", 2)
+	} else {
+		return input, "", false
 	}
-	return commands,"",false
+
+	comandoLimpo := strings.TrimSpace(partes[0])
+	arquivoDestino := strings.TrimSpace(partes[1])
+
+	arquivoDestino = strings.Trim(arquivoDestino, "\"'")
+
+	return comandoLimpo, arquivoDestino, true
 }

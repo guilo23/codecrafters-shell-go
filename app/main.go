@@ -20,7 +20,10 @@ func main() {
 			fmt.Fprintln(os.Stderr, "Error reading command:", err)
 			os.Exit(1)
 		}
-		commands, err := ParseInput(input)
+		comandoTratado, arquivoDestino, temRedirect := extractRedirect(input)
+
+		// 2. Agora sim, passamos o comando limpo para o seu Parser processar as aspas/argumentos
+		commands, err := ParseInput(comandoTratado)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "Error parsing input:", err)
 			continue
@@ -29,22 +32,19 @@ func main() {
 			continue
 		}
 
+		// 3. Configura o destino padrão (tela)
 		var outputTarget io.Writer = os.Stdout
-
-		limpo, arquivoDestino, temRedirect := checkRedirect(commands)
-		commands = limpo
+		var fileToClose *os.File
 
 		if temRedirect {
+			// os.O_TRUNC limpa o arquivo existente. 0644 dá permissão de leitura/escrita.
 			file, err := os.OpenFile(arquivoDestino, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
 			if err != nil {
-				fmt.Fprintln(os.Stderr, "Erro ao abrir arquivo", err)
+				fmt.Fprintln(os.Stderr, "Erro ao abrir arquivo:", err)
 				continue
 			}
-			defer file.Close()
-			outputTarget = file
-		}
-		if len(commands) == 0 {
-			continue
+			fileToClose = file
+			outputTarget = file // Desvia o texto normal para o arquivo!
 		}
 		switch commands[0] {
 		case "exit":
@@ -59,6 +59,9 @@ func main() {
 			SetCd(commands[1:])
 		default:
 			ExecuteCommand(commands, outputTarget)
+		}
+		if fileToClose != nil {
+			fileToClose.Close()
 		}
 	}
 }
