@@ -53,21 +53,25 @@ func ParseInput(input string) ([]string, error) {
 	}
 	return commands, nil
 }
-func extractRedirect(input string) (string, string, bool) {
+func extractRedirect(input string) (string, string, string, bool) {
 	var partes []string
+	var tipo string
 
 	if strings.Contains(input, "1>") {
 		partes = strings.SplitN(input, "1>", 2)
+		tipo = "stdout"
+	} else if strings.Contains(input, "2>") {
+		partes = strings.SplitN(input, "2>", 2)
+		tipo = "stderr"
 	} else if strings.Contains(input, ">") {
 		partes = strings.SplitN(input, ">", 2)
 	} else {
-		return input, "", false
+		return input, "", "", false
 	}
 
 	comandoLimpo := strings.TrimSpace(partes[0])
 	arquivoDestino := strings.TrimSpace(partes[1])
-
 	arquivoDestino = strings.Trim(arquivoDestino, "\"'")
 
-	return comandoLimpo, arquivoDestino, true
+	return comandoLimpo, arquivoDestino, tipo, true
 }

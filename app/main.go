@@ -20,7 +20,7 @@ func main() {
 			fmt.Fprintln(os.Stderr, "Error reading command:", err)
 			os.Exit(1)
 		}
-		comandoTratado, arquivoDestino, temRedirect := extractRedirect(input)
+		comandoTratado, arquivoDestino, tipoRedirect, temRedirect := extractRedirect(input)
 
 		// 2. Agora sim, passamos o comando limpo para o seu Parser processar as aspas/argumentos
 		commands, err := ParseInput(comandoTratado)
@@ -34,6 +34,7 @@ func main() {
 
 		// 3. Configura o destino padrão (tela)
 		var outputTarget io.Writer = os.Stdout
+		var errorTarget io.Writer = os.Stderr
 		var fileToClose *os.File
 
 		if temRedirect {
@@ -44,7 +45,11 @@ func main() {
 				continue
 			}
 			fileToClose = file
-			outputTarget = file
+			if tipoRedirect == "stderr" {
+				errorTarget = file
+			} else {
+				outputTarget = file
+			}
 		}
 
 		switch commands[0] {
@@ -59,7 +64,7 @@ func main() {
 		case "cd":
 			SetCd(commands[1:])
 		default:
-			ExecuteCommand(commands, outputTarget)
+			ExecuteCommand(commands, outputTarget, errorTarget)
 		}
 		if fileToClose != nil {
 			fileToClose.Close()
