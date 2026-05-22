@@ -50,7 +50,7 @@ func main() {
 				continue
 			}
 			fileToClose = file
-			if tipoRedirect == "stderr" {
+			if tipoRedirect == "stderr" || tipoRedirect == "appendStderr" {
 				errorTarget = file
 			} else {
 				outputTarget = file
