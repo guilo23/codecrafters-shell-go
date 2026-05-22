@@ -60,14 +60,23 @@ func extractRedirect(input string) (string, string, string, bool) {
 	if strings.Contains(input, "1>") {
 		partes = strings.SplitN(input, "1>", 2)
 		tipo = "stdout"
+	} else if strings.Contains(input, ">") {
+		partes = strings.SplitN(input, ">", 2)
+		tipo = "stdout"
+
 	} else if strings.Contains(input, "2>") {
 		partes = strings.SplitN(input, "2>", 2)
 		tipo = "stderr"
 	} else if strings.Contains(input, ">>") {
 		partes = strings.SplitN(input, ">>", 2)
 		tipo = "appendStdout"
-	} else if strings.Contains(input, ">") {
-		partes = strings.SplitN(input, ">", 2)
+
+	} else if strings.Contains(input, "2>>") {
+		partes = strings.SplitN(input, "2>>", 2)
+		tipo = "appendStderr"
+	} else if strings.Contains(input, "1>>") {
+		partes = strings.SplitN(input, "1>>", 2)
+		tipo = "appendStdout"
 	} else {
 		return input, "", "", false
 	}
