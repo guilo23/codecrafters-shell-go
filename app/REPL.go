@@ -68,19 +68,24 @@ func SetCd(args []string) {
 		)
 	}
 }
-func ExecuteCommand(args []string, stdout io.Writer) { // Recebe o stdout correto
+func ExecuteCommand(args []string, stdout io.Writer) {
 	if len(args) == 0 {
 		return
 	}
 
 	cmd := exec.Command(args[0], args[1:]...)
 
-	cmd.Stdout = stdout // Mudado de os.Stdout para a variável stdout recebida
+	cmd.Stdout = stdout
 	cmd.Stderr = os.Stderr
 	cmd.Stdin = os.Stdin
 
 	err := cmd.Run()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, args[0]+": command not found")
+		// Verificamos se o erro foi especificamente que o executável não foi achado no PATH
+		if _, ok := err.(*exec.Error); ok {
+			fmt.Fprintln(os.Stderr, args[0]+": command not found")
+		}
+		// Se for outro tipo de erro (como ExitError), o próprio programa (cat)
+		// já printou o erro dele no os.Stderr, então não printamos nada!
 	}
 }
