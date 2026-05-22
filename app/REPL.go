@@ -17,30 +17,32 @@ var builting = map[string]bool{
 }
 
 func SetEcho(w io.Writer, args []string) {
-	fmt.Println(strings.Join(args, " "))
+	// Mudado de fmt.Println para fmt.Fprintln usando o 'w'
+	fmt.Fprintln(w, strings.Join(args, " "))
 }
+
 func SetType(w io.Writer, args []string) {
 	if len(args) == 0 {
 		fmt.Fprintln(os.Stderr, "type: missing argument")
 		return
 	}
+	// Mudados para fmt.Fprintln usando o 'w'
 	if builting[args[0]] {
-		fmt.Println(args[0] + " is a shell builtin")
+		fmt.Fprintln(w, args[0]+" is a shell builtin")
 	} else if path, _ := exec.LookPath(args[0]); path != "" {
-		fmt.Println(args[0] + " is " + path)
+		fmt.Fprintln(w, args[0]+" is "+path)
 	} else {
-		fmt.Println(args[0] + ": not found")
+		fmt.Fprintln(w, args[0]+": not found")
 	}
 }
 func SetPwd(w io.Writer, args []string) {
 	dir, err := os.Getwd()
-
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "pwd:", err)
 		return
 	}
-
-	fmt.Println(w, dir)
+	// Corrigido: Removido o 'w' de dentro dos argumentos comuns do fmt.Println
+	fmt.Fprintln(w, dir)
 }
 func SetCd(args []string) {
 	if len(args) == 0 {
@@ -66,19 +68,18 @@ func SetCd(args []string) {
 		)
 	}
 }
-func ExecuteCommand(args []string, stdout io.Writer) {
+func ExecuteCommand(args []string, stdout io.Writer) { // Recebe o stdout correto
 	if len(args) == 0 {
 		return
 	}
 
 	cmd := exec.Command(args[0], args[1:]...)
 
-	cmd.Stdout = os.Stdout
+	cmd.Stdout = stdout // Mudado de os.Stdout para a variável stdout recebida
 	cmd.Stderr = os.Stderr
 	cmd.Stdin = os.Stdin
 
 	err := cmd.Run()
-
 	if err != nil {
 		fmt.Fprintln(os.Stderr, args[0]+": command not found")
 	}

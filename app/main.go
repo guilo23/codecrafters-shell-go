@@ -44,11 +44,9 @@ func main() {
 				continue
 			}
 			fileToClose = file
-			outputTarget = file // Desvia o texto normal para o arquivo!
+			outputTarget = file
 		}
-		if commands[0] == "ls" {
-			continue
-		}
+
 		switch commands[0] {
 		case "exit":
 			os.Exit(0)
