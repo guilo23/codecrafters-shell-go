@@ -63,6 +63,9 @@ func extractRedirect(input string) (string, string, string, bool) {
 	} else if strings.Contains(input, "2>") {
 		partes = strings.SplitN(input, "2>", 2)
 		tipo = "stderr"
+	} else if strings.Contains(input, ">>") {
+		partes = strings.SplitN(input, ">>", 2)
+		tipo = "appendStdout"
 	} else if strings.Contains(input, ">") {
 		partes = strings.SplitN(input, ">", 2)
 	} else {

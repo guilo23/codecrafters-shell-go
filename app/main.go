@@ -36,10 +36,15 @@ func main() {
 		var outputTarget io.Writer = os.Stdout
 		var errorTarget io.Writer = os.Stderr
 		var fileToClose *os.File
+		var file *os.File
 
 		if temRedirect {
 			// os.O_TRUNC limpa o arquivo existente. 0644 dá permissão de leitura/escrita.
-			file, err := os.OpenFile(arquivoDestino, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
+			if tipoRedirect == "appendStdout" {
+				file, err = os.OpenFile(arquivoDestino, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0644)
+			} else {
+				file, err = os.OpenFile(arquivoDestino, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
+			}
 			if err != nil {
 				fmt.Fprintln(os.Stderr, "Erro ao abrir arquivo:", err)
 				continue
