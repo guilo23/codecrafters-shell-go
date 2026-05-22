@@ -36,6 +36,10 @@ func main() {
 		var outputTarget io.Writer = os.Stdout
 		var fileToClose *os.File
 
+		if commands[0] == "ls" {
+			continue
+		}
+
 		if temRedirect {
 			// os.O_TRUNC limpa o arquivo existente. 0644 dá permissão de leitura/escrita.
 			file, err := os.OpenFile(arquivoDestino, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
