@@ -1,26 +1,45 @@
 package main
 
 import (
-	"bufio"
 	"fmt"
 	"io"
+	"log"
 	"os"
+
+	"github.com/chzyer/readline"
 )
 
 var _ = fmt.Print
 
 func main() {
+	completer := readline.NewPrefixCompleter(
+		readline.PcItem("echo"),
+		readline.PcItem("exit"),
+	)
 
-	reader := bufio.NewReader(os.Stdin)
+	rl, err := readline.NewEx(&readline.Config{
+		Prompt:          "&s ",
+		AutoComplete:    completer,
+		HistoryFile:     "/tmp/readline_history.tmp",
+		InterruptPrompt: "^C",
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	for {
-		fmt.Print("$ ")
 
-		input, err := reader.ReadString('\n')
-		if err != nil {
-			fmt.Fprintln(os.Stderr, "Error reading command:", err)
-			os.Exit(1)
+		line, err := rl.Readline()
+		if err == readline.ErrInterrupt {
+			continue
+		} else if err == io.EOF {
+			break
+		} else if err != nil {
+			fmt.Println("erro de leitura", err)
+			break
 		}
-		comandoTratado, arquivoDestino, tipoRedirect, temRedirect := extractRedirect(input)
+
+		comandoTratado, arquivoDestino, tipoRedirect, temRedirect := extractRedirect(line)
 
 		// 2. Agora sim, passamos o comando limpo para o seu Parser processar as aspas/argumentos
 		commands, err := ParseInput(comandoTratado)

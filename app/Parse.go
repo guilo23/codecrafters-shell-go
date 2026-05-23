@@ -86,3 +86,4 @@ func extractRedirect(input string) (string, string, string, bool) {
 
 	return comandoLimpo, arquivoDestino, tipo, true
 }
+
