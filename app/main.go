@@ -18,7 +18,7 @@ func main() {
 	)
 
 	rl, err := readline.NewEx(&readline.Config{
-		Prompt:          "&s ",
+		Prompt:          "$ ",
 		AutoComplete:    completer,
 		HistoryFile:     "/tmp/readline_history.tmp",
 		InterruptPrompt: "^C",
