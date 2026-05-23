@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"io"
-	"log"
 	"os"
 
 	"github.com/chzyer/readline"
@@ -12,21 +11,8 @@ import (
 var _ = fmt.Print
 
 func main() {
-	completer := readline.NewPrefixCompleter(
-		readline.PcItem("echo"),
-		readline.PcItem("exit"),
-	)
-
-	rl, err := readline.NewEx(&readline.Config{
-		Prompt:          "$ ",
-		AutoComplete:    completer,
-		HistoryFile:     "/tmp/readline_history.tmp",
-		InterruptPrompt: "^C",
-	})
-	if err != nil {
-		log.Fatal(err)
-	}
-
+	rl := ReadlineInit()
+	defer rl.Close()
 	for {
 
 		line, err := rl.Readline()
