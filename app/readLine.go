@@ -10,7 +10,7 @@ import (
 	"github.com/chzyer/readline"
 )
 
-var comandosValidos = []string{"echo ", "exit "}
+var comandosValidos = []string{"echo", "exit"}
 
 func ReadlineInit() *readline.Instance {
 
