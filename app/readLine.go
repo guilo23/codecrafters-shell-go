@@ -98,21 +98,48 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 		return [][]rune{[]rune(resto)}, len(textoDigitado)
 	}
 
-	if len(listaSugestoes) > 1 {
-		if v.contadorTab == 1 {
-			fmt.Print("\x07")
-			return nil, 0
-		}
-		if v.contadorTab >= 2 {
-			fmt.Print("\r\n")
+	lcp := lastComumPrefix(listaSugestoes)
+	if len(lcp) > len(textoDigitado) {
+		v.contadorTab = 0
 
-			fmt.Print(strings.Join(listaSugestoes, " "))
+		trechoExpansao := strings.TrimPrefix(lcp, textoDigitado)
 
-			fmt.Printf("\r\n$ %s", textoDigitado)
+		return [][]rune{[]rune(trechoExpansao)}, len(textoDigitado)
+	}
 
-			v.contadorTab = 0
-			return nil, 0
-		}
+	if v.contadorTab == 1 {
+		fmt.Print("\x07")
+		return nil, 0
+	}
+	if v.contadorTab >= 2 {
+		fmt.Print("\r\n")
+
+		fmt.Print(strings.Join(listaSugestoes, " "))
+
+		fmt.Printf("\r\n$ %s", textoDigitado)
+
+		v.contadorTab = 0
+		return nil, 0
 	}
 	return nil, 0
+}
+func lastComumPrefix(listaSugestoes []string) string {
+	primeiro := listaSugestoes[0]
+	ultima := listaSugestoes[len(listaSugestoes)-1]
+
+	menorComprimento := len(primeiro)
+
+	if len(ultima) < menorComprimento {
+		menorComprimento = len(ultima)
+	}
+
+	var lcp strings.Builder
+	for i := 0; i < menorComprimento; i++ {
+		if primeiro[i] == ultima[i] {
+			lcp.WriteByte(primeiro[i])
+		} else {
+			break
+		}
+	}
+	return lcp.String()
 }
