@@ -108,7 +108,7 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 
 			fmt.Print(strings.Join(listaSugestoes, " "))
 
-			fmt.Print("\r\n$ %s", textoDigitado)
+			fmt.Printf("\r\n$ %s", textoDigitado)
 
 			v.contadorTab = 0
 			return nil, 0
