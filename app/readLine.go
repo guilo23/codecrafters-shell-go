@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"github.com/chzyer/readline"
@@ -28,12 +29,21 @@ func ReadlineInit() *readline.Instance {
 
 }
 
-type validadorTabCompleter struct{}
+type validadorTabCompleter struct {
+	ultimoTextoDigitado string
+	contadorTab         int
+}
 
 func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, lenght int) {
 	textoDigitado := string(line[:pos])
 	if textoDigitado == "" {
 		return nil, 0
+	}
+	if textoDigitado == v.ultimoTextoDigitado {
+		v.contadorTab++
+	} else {
+		v.ultimoTextoDigitado = textoDigitado
+		v.contadorTab = 1
 	}
 
 	sugestoesEncontradas := make(map[string]bool)
@@ -69,13 +79,40 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 	}
 	if len(sugestoesEncontradas) == 0 {
 		fmt.Print("\x07")
+		v.contadorTab = 0
+		v.ultimoTextoDigitado = ""
+		return nil, 0
 	}
 
-	var correspondencias [][]rune
-	for sugestao := range sugestoesEncontradas {
-		sugestaoComEspaco := sugestao + " "
-		resto := strings.TrimPrefix(sugestaoComEspaco, textoDigitado)
-		correspondencias = append(correspondencias, []rune(resto))
+	var listaSugestoes []string
+	for sug := range sugestoesEncontradas {
+		listaSugestoes = append(listaSugestoes, sug)
 	}
-	return correspondencias, len(textoDigitado)
+	sort.Strings(listaSugestoes)
+
+	if len(listaSugestoes) == 1 {
+		v.contadorTab = 0
+		sugestaoUnica := listaSugestoes[0] + " "
+		resto := strings.TrimPrefix(sugestaoUnica, textoDigitado)
+
+		return [][]rune{[]rune(resto)}, len(textoDigitado)
+	}
+
+	if len(listaSugestoes) > 1 {
+		if v.contadorTab == 1 {
+			fmt.Print("\x07")
+			return nil, 0
+		}
+		if v.contadorTab >= 2 {
+			fmt.Print("\r\n")
+
+			fmt.Print(strings.Join(listaSugestoes, " "))
+
+			fmt.Print("\r\n$ %s", textoDigitado)
+
+			v.contadorTab = 0
+			return nil, 0
+		}
+	}
+	return nil, 0
 }
