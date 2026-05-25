@@ -137,7 +137,7 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 	sort.Strings(listaSugestoes)
 	var sugestaoUnica string
 	if len(listaSugestoes) == 1 {
-		if isDir {
+		if strings.HasSuffix(listaSugestoes[0], "/") {
 			v.contadorTab = 0
 			sugestaoUnica = listaSugestoes[0]
 		} else {
