@@ -53,13 +53,29 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 
 		ultimoEspacoIdx := strings.LastIndex(textoDigitado, " ")
 		alvoBusca = textoDigitado[ultimoEspacoIdx+1:]
+		diretorioBusca := "."
+		prefixoArquivo := alvoBusca
+
+		if strings.Contains(alvoBusca, "/") {
+			ultimoSlashIdx := strings.LastIndex(alvoBusca, "/")
+
+			diretorioBusca = alvoBusca[:ultimoSlashIdx+1]
+
+			prefixoArquivo = alvoBusca[:ultimoEspacoIdx+1]
+		}
 
 		arquivos, err := os.ReadDir(".")
 		if err == nil {
 			for _, arquivo := range arquivos {
 				nomeArquivo := arquivo.Name()
-				if strings.HasPrefix(nomeArquivo, alvoBusca) {
-					sugestoesEncontradas[nomeArquivo] = true
+				if strings.HasPrefix(nomeArquivo, prefixoArquivo) {
+					var caminhoCompleto string
+					if diretorioBusca == "." {
+						caminhoCompleto = nomeArquivo
+					} else {
+						caminhoCompleto = diretorioBusca + nomeArquivo
+					}
+					sugestoesEncontradas[caminhoCompleto] = true
 				}
 			}
 		}
