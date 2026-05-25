@@ -49,37 +49,47 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 	sugestoesEncontradas := make(map[string]bool)
 	var alvoBusca string
 
+	// ---- PASSO 1: COLETA DE DADOS ----
 	if strings.Contains(textoDigitado, " ") {
-
+		// Se houver espaço, isolamos o argumento final do comando
 		ultimoEspacoIdx := strings.LastIndex(textoDigitado, " ")
 		alvoBusca = textoDigitado[ultimoEspacoIdx+1:]
-		diretorioBusca := "."
+
+		// Configuração padrão para o diretório atual
+		diretorioDeBusca := "."
 		prefixoArquivo := alvoBusca
 
+		// SE O ARGUMENTO CONTIVER BARRA, ELE ESTÁ NAVEGANDO EM SUBPASTAS
 		if strings.Contains(alvoBusca, "/") {
 			ultimoSlashIdx := strings.LastIndex(alvoBusca, "/")
 
-			diretorioBusca = alvoBusca[:ultimoSlashIdx+1]
+			// Tudo até a última barra é o diretório (ex: "path/to/")
+			diretorioDeBusca = alvoBusca[:ultimoSlashIdx+1]
 
-			prefixoArquivo = alvoBusca[:ultimoEspacoIdx+1]
+			// Tudo depois da última barra é o prefixo do arquivo (ex: "f")
+			prefixoArquivo = alvoBusca[ultimoSlashIdx+1:]
 		}
 
-		arquivos, err := os.ReadDir(".")
+		// Abre a pasta dinâmica encontrada
+		arquivos, err := os.ReadDir(diretorioDeBusca)
 		if err == nil {
 			for _, arquivo := range arquivos {
 				nomeArquivo := arquivo.Name()
 				if strings.HasPrefix(nomeArquivo, prefixoArquivo) {
+					// REGRA CRUCIAL: Se buscamos dentro de uma subpasta, a sugestão
+					// precisa carregar o caminho da pasta junto (ex: "path/to/" + "file.txt")
 					var caminhoCompleto string
-					if diretorioBusca == "." {
+					if diretorioDeBusca == "." {
 						caminhoCompleto = nomeArquivo
 					} else {
-						caminhoCompleto = diretorioBusca + nomeArquivo
+						caminhoCompleto = diretorioDeBusca + nomeArquivo
 					}
 					sugestoesEncontradas[caminhoCompleto] = true
 				}
 			}
 		}
 	} else {
+		// ---- BUSCA DE COMANDOS (SEM ALTERAÇÃO) ----
 		alvoBusca = textoDigitado
 
 		for _, cmd := range comandosValidos {
@@ -104,15 +114,15 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 
 				if strings.HasPrefix(nomeArquivo, alvoBusca) {
 					info, err := arquivo.Info()
-					if err == nil {
-						if info.Mode()&0111 != 0 {
-							sugestoesEncontradas[nomeArquivo] = true
-						}
+					if err == nil && info.Mode()&0111 != 0 {
+						sugestoesEncontradas[nomeArquivo] = true
 					}
 				}
 			}
 		}
 	}
+
+	// ---- PASSO 2: PROCESSAMENTO UNIFICADO (LCP E DECISÕES) ----
 	if len(sugestoesEncontradas) == 0 {
 		fmt.Print("\x07")
 		v.contadorTab = 0
@@ -126,14 +136,17 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 	}
 	sort.Strings(listaSugestoes)
 
+	// CASO A: Única correspondência encontrada (Completa com espaço no final)
 	if len(listaSugestoes) == 1 {
 		v.contadorTab = 0
 		sugestaoUnica := listaSugestoes[0] + " "
 
+		// O desconto do prefixo para o readline continua sendo baseado no alvoBusca completo
 		resto := strings.TrimPrefix(sugestaoUnica, alvoBusca)
 		return [][]rune{[]rune(resto)}, len(textoDigitado)
 	}
 
+	// CASO B: Múltiplas correspondências (Aplica LCP)
 	lcp := lastComumPrefix(listaSugestoes)
 	if len(lcp) > len(alvoBusca) {
 		v.contadorTab = 0
@@ -141,12 +154,16 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 		return [][]rune{[]rune(trechoExpansao)}, len(textoDigitado)
 	}
 
+	// Ambiguidade real (Bipa ou lista as opções)
 	if v.contadorTab == 1 {
 		fmt.Print("\x07")
 		return nil, 0
 	}
 	if v.contadorTab >= 2 {
 		fmt.Print("\r\n")
+
+		// Dica para exibição limpa: se os caminhos forem longos, você pode optar por exibir
+		// apenas o nome base do arquivo na listagem, mas o teste aceita listar o caminho completo também.
 		fmt.Print(strings.Join(listaSugestoes, "  "))
 		fmt.Printf("\r\n$ %s", textoDigitado)
 
