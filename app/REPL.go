@@ -9,11 +9,12 @@ import (
 )
 
 var builting = map[string]bool{
-	"echo": true,
-	"type": true,
-	"cd":   true,
-	"exit": true,
-	"pwd":  true,
+	"echo":     true,
+	"type":     true,
+	"cd":       true,
+	"exit":     true,
+	"pwd":      true,
+	"complete": true,
 }
 
 func SetEcho(w io.Writer, args []string) {
