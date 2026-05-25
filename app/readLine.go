@@ -70,12 +70,15 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 			for _, arquivo := range arquivos {
 				nomeArquivo := arquivo.Name()
 				if strings.HasPrefix(nomeArquivo, prefixoArquivo) {
-
 					var caminhoCompleto string
 					if diretorioDeBusca == "." {
 						caminhoCompleto = nomeArquivo
 					} else {
-						caminhoCompleto = diretorioDeBusca + nomeArquivo
+						if arquivo.IsDir() {
+							caminhoCompleto = diretorioDeBusca + nomeArquivo + "/"
+						} else {
+							caminhoCompleto = diretorioDeBusca + nomeArquivo
+						}
 					}
 					sugestoesEncontradas[caminhoCompleto] = true
 				}
