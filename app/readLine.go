@@ -47,7 +47,6 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 	}
 
 	sugestoesEncontradas := make(map[string]bool)
-	isDir := false
 	var alvoBusca string
 
 	if strings.Contains(textoDigitado, " ") {
@@ -74,13 +73,11 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 					var caminhoCompleto string
 					if diretorioDeBusca == "." && arquivo.IsDir() {
 						caminhoCompleto = nomeArquivo + "/"
-						isDir = true
 					} else if diretorioDeBusca == "." {
 						caminhoCompleto = nomeArquivo
 					} else {
 						if arquivo.IsDir() {
 							caminhoCompleto = diretorioDeBusca + nomeArquivo + "/"
-							isDir = true
 						} else {
 							caminhoCompleto = diretorioDeBusca + nomeArquivo
 						}
