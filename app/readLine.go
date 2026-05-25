@@ -34,7 +34,7 @@ type validadorTabCompleter struct {
 	contadorTab         int
 }
 
-func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, lenght int) {
+func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, length int) {
 	textoDigitado := string(line[:pos])
 	if textoDigitado == "" {
 		return nil, 0
@@ -47,31 +47,51 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 	}
 
 	sugestoesEncontradas := make(map[string]bool)
+	var alvoBusca string
 
-	for _, cmd := range comandosValidos {
-		if strings.HasPrefix(cmd, textoDigitado) {
-			sugestoesEncontradas[cmd] = true
-		}
-	}
-	pathenv := os.Getenv("PATH")
-	diretorios := filepath.SplitList(pathenv)
+	if strings.Contains(textoDigitado, " ") {
 
-	for _, dir := range diretorios {
-		arquivos, err := os.ReadDir(dir)
-		if err != nil {
-			continue
+		ultimoEspacoIdx := strings.LastIndex(textoDigitado, " ")
+		alvoBusca = textoDigitado[ultimoEspacoIdx+1:]
+
+		arquivos, err := os.ReadDir(".")
+		if err == nil {
+			for _, arquivo := range arquivos {
+				nomeArquivo := arquivo.Name()
+				if strings.HasPrefix(nomeArquivo, alvoBusca) {
+					sugestoesEncontradas[nomeArquivo] = true
+				}
+			}
 		}
-		for _, arquivo := range arquivos {
-			if arquivo.IsDir() {
+	} else {
+		alvoBusca = textoDigitado
+
+		for _, cmd := range comandosValidos {
+			if strings.HasPrefix(cmd, alvoBusca) {
+				sugestoesEncontradas[cmd] = true
+			}
+		}
+
+		pathenv := os.Getenv("PATH")
+		diretorios := filepath.SplitList(pathenv)
+
+		for _, dir := range diretorios {
+			arquivos, err := os.ReadDir(dir)
+			if err != nil {
 				continue
 			}
-			nomeArquivo := arquivo.Name()
+			for _, arquivo := range arquivos {
+				if arquivo.IsDir() {
+					continue
+				}
+				nomeArquivo := arquivo.Name()
 
-			if strings.HasPrefix(nomeArquivo, textoDigitado) {
-				info, err := arquivo.Info()
-				if err == nil {
-					if info.Mode()&0111 != 0 {
-						sugestoesEncontradas[nomeArquivo] = true
+				if strings.HasPrefix(nomeArquivo, alvoBusca) {
+					info, err := arquivo.Info()
+					if err == nil {
+						if info.Mode()&0111 != 0 {
+							sugestoesEncontradas[nomeArquivo] = true
+						}
 					}
 				}
 			}
@@ -93,17 +113,15 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 	if len(listaSugestoes) == 1 {
 		v.contadorTab = 0
 		sugestaoUnica := listaSugestoes[0] + " "
-		resto := strings.TrimPrefix(sugestaoUnica, textoDigitado)
 
+		resto := strings.TrimPrefix(sugestaoUnica, alvoBusca)
 		return [][]rune{[]rune(resto)}, len(textoDigitado)
 	}
 
 	lcp := lastComumPrefix(listaSugestoes)
-	if len(lcp) > len(textoDigitado) {
+	if len(lcp) > len(alvoBusca) {
 		v.contadorTab = 0
-
-		trechoExpansao := strings.TrimPrefix(lcp, textoDigitado)
-
+		trechoExpansao := strings.TrimPrefix(lcp, alvoBusca)
 		return [][]rune{[]rune(trechoExpansao)}, len(textoDigitado)
 	}
 
@@ -113,14 +131,13 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 	}
 	if v.contadorTab >= 2 {
 		fmt.Print("\r\n")
-
-		fmt.Print(strings.Join(listaSugestoes, " "))
-
+		fmt.Print(strings.Join(listaSugestoes, "  "))
 		fmt.Printf("\r\n$ %s", textoDigitado)
 
 		v.contadorTab = 0
 		return nil, 0
 	}
+
 	return nil, 0
 }
 func lastComumPrefix(listaSugestoes []string) string {
