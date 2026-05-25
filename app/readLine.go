@@ -47,7 +47,7 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 	}
 
 	sugestoesEncontradas := make(map[string]bool)
-	isDir := false
+	// isDir := false
 	var alvoBusca string
 
 	if strings.Contains(textoDigitado, " ") {
