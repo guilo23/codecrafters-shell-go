@@ -51,6 +51,11 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 		opciones := [][]rune{[]rune(sugestaoFinal)}
 		return opciones, 0
 
+	} else if completionRegistry[strings.Fields(textoDigitado)[0]] == "" {
+		fmt.Print("\x07")
+		v.contadorTab = 0
+		v.ultimoTextoDigitado = ""
+		return nil, 0
 	}
 	if textoDigitado == v.ultimoTextoDigitado {
 		v.contadorTab++
