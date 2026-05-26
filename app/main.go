@@ -62,7 +62,7 @@ func main() {
 			}
 		}
 		if commands[len(commands)-1] == "&" {
-			fmt.Print(len(commands))
+			commands = commands[:len(commands)-1]
 			Background(commands)
 		}
 

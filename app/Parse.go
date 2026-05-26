@@ -6,6 +6,8 @@ import (
 	"strings"
 )
 
+var jobCount int
+
 func ParseInput(input string) ([]string, error) {
 	input = strings.TrimSuffix(input, "\n")
 	var commands []string
@@ -88,8 +90,9 @@ func extractRedirect(input string) (string, string, string, bool) {
 	return comandoLimpo, arquivoDestino, tipo, true
 }
 func Background(args []string) {
+	jobCount++
 	cmd := exec.Command(args[0], args[1])
 	cmd.Start()
 	pid := cmd.Process.Pid
-	fmt.Printf("[1] %d", pid)
+	fmt.Printf("[%d] %d", jobCount, pid)
 }
