@@ -80,7 +80,7 @@ func setComplete(w io.Writer, arg []string) {
 			// Se não existir, exibe o erro do estágio anterior
 			fmt.Fprintf(w, "complete: %s: no completion specification\n", comando)
 		}
-	} else if len(arg) == 2 && arg[0] == "-C" {
+	} else if len(arg) == 3 && arg[0] == "-C" {
 		scriptPath := arg[1]
 		comando := arg[2]
 
