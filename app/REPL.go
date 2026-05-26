@@ -68,8 +68,8 @@ func SetCd(args []string) {
 	}
 }
 func setComplete(arg []string) {
-	if len(arg) == 3 && arg[1] == "-p" {
-		fmt.Printf("complete: %s: no completion specification\n", arg[2])
+	if len(arg) == 2 && arg[0] == "-p" {
+		fmt.Printf("complete: %s: no completion specification\n", arg[1])
 	}
 }
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
