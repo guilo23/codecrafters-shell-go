@@ -81,7 +81,10 @@ func setComplete(w io.Writer, arg []string) {
 			fmt.Fprintf(w, "complete: %s: no completion specification\n", comando)
 		}
 	} else if len(arg) == 2 && arg[0] == "-C" {
-		completionRegistry[arg[0]] = arg[1]
+		scriptPath := arg[1]
+		comando := arg[2]
+
+		completionRegistry[comando] = scriptPath
 	}
 }
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
