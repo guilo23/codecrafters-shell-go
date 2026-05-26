@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/chzyer/readline"
@@ -51,6 +52,10 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 	var alvoBusca string
 
 	if completionRegistry[strings.Fields(textoDigitado)[0]] != "" {
+		enviroments := os.Environ()
+		compLine := fmt.Sprintf("COMP_LINE=%s", textoDigitado)
+		compPoint := fmt.Sprintf("COMP_POINT=%s", strconv.Itoa(pos))
+		enviroments = append(enviroments, compLine, compPoint)
 		tmp := strings.Fields(textoDigitado)
 
 		cmdPrincipal := tmp[0]
@@ -60,9 +65,8 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 		if len(tmp) >= 2 {
 			palavraAnterior = tmp[len(tmp)-2]
 		}
-
-		// Passando os 3 argumentos na ordem exata: executável, atual, anterior
 		cmd := exec.Command(completionRegistry[tmp[0]], cmdPrincipal, palavraAtual, palavraAnterior)
+		cmd.Env = enviroments
 		resultadoByte, err := cmd.Output()
 		if err != nil {
 
