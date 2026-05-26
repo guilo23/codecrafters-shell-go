@@ -73,6 +73,8 @@ func main() {
 			SetType(outputTarget, commands[1:])
 		case "cd":
 			SetCd(commands[1:])
+		case "complete":
+			setComplete(commands[1:])
 		default:
 			ExecuteCommand(commands, outputTarget, errorTarget)
 		}

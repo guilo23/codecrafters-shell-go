@@ -18,7 +18,6 @@ var builting = map[string]bool{
 }
 
 func SetEcho(w io.Writer, args []string) {
-	// Mudado de fmt.Println para fmt.Fprintln usando o 'w'
 	fmt.Fprintln(w, strings.Join(args, " "))
 }
 
@@ -42,7 +41,6 @@ func SetPwd(w io.Writer, args []string) {
 		fmt.Fprintln(os.Stderr, "pwd:", err)
 		return
 	}
-	// Corrigido: Removido o 'w' de dentro dos argumentos comuns do fmt.Println
 	fmt.Fprintln(w, dir)
 }
 func SetCd(args []string) {
@@ -68,6 +66,15 @@ func SetCd(args []string) {
 			args[0],
 		)
 	}
+}
+func setComplete(arg []string) {
+	if arg[1] == "-p" {
+		return
+	}
+	if arg[1] == "-c" {
+		return
+	}
+	fmt.Print("complete: <command>: no completion specification")
 }
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
 	if len(args) == 0 {
