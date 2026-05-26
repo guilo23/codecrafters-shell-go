@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os/exec"
 	"strings"
 )
 
@@ -86,4 +87,9 @@ func extractRedirect(input string) (string, string, string, bool) {
 
 	return comandoLimpo, arquivoDestino, tipo, true
 }
-
+func Background(args []string) {
+	cmd := exec.Command(args[1])
+	cmd.Start()
+	pid := cmd.Process.Pid
+	fmt.Printf("[1] %d", pid)
+}

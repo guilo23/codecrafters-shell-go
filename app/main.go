@@ -61,6 +61,9 @@ func main() {
 				outputTarget = file
 			}
 		}
+		if commands[len(commands)-1] == "&" {
+			Background(commands)
+		}
 
 		switch commands[0] {
 		case "exit":
