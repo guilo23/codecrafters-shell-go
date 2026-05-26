@@ -40,7 +40,8 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 	if textoDigitado == "" {
 		return nil, 0
 	} else if completionRegistry[strings.Fields(textoDigitado)[0]] != "" {
-		cmd := exec.Command(completionRegistry[textoDigitado])
+		tmp := strings.Fields(textoDigitado)
+		cmd := exec.Command(completionRegistry[tmp[0]])
 		resultadoByte, err := cmd.Output()
 		if err != nil {
 
