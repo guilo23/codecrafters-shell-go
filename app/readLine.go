@@ -54,8 +54,8 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 		tmp := strings.Fields(textoDigitado)
 		palvraAnterior := tmp[0]
 		palavraAtual := tmp[len(tmp)-2]
-		palvraSeguinte := tmp[len(tmp)-1]
-		cmd := exec.Command(completionRegistry[tmp[0]], palvraAnterior, palavraAtual, palvraSeguinte)
+		palavraSeguinte := tmp[len(tmp)-1]
+		cmd := exec.Command(completionRegistry[tmp[0]], palvraAnterior, palavraSeguinte, palavraAtual)
 		resultadoByte, err := cmd.Output()
 		if err != nil {
 
