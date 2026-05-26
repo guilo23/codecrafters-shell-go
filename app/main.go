@@ -75,6 +75,8 @@ func main() {
 			SetCd(commands[1:])
 		case "complete":
 			setComplete(outputTarget, commands[1:])
+		case "jobs":
+			setJobs(commands[1:])
 		default:
 			ExecuteCommand(commands, outputTarget, errorTarget)
 		}

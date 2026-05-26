@@ -88,11 +88,13 @@ func setComplete(w io.Writer, arg []string) {
 		delete(completionRegistry, arg[1])
 	}
 }
+func setJobs(args []string) {
+
+}
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
 	if len(args) == 0 {
 		return
 	}
-
 	cmd := exec.Command(args[0], args[1:]...)
 
 	cmd.Stdout = stdout
