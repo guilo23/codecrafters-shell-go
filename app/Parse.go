@@ -91,9 +91,9 @@ func extractRedirect(input string) (string, string, string, bool) {
 }
 func Background(args []string) {
 	jobCount++
-	cmd := exec.Command(args[0], args[1])
-	pid := cmd.Process.Pid
-	fmt.Printf("[%d] %d", jobCount, pid)
+	cmd := exec.Command(args[0], args[1:]...)
 	cmd.Start()
+	pid := cmd.Process.Pid
+	fmt.Printf("[%d] %d\n", jobCount, pid)
 
 }
