@@ -95,5 +95,4 @@ func Background(args []string) {
 	cmd.Start()
 	pid := cmd.Process.Pid
 	fmt.Printf("[%d] %d\n", jobCount, pid)
-
 }

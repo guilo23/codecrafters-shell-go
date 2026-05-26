@@ -64,6 +64,7 @@ func main() {
 		if commands[len(commands)-1] == "&" {
 			commands = commands[:len(commands)-1]
 			Background(commands)
+			continue
 		}
 
 		switch commands[0] {
