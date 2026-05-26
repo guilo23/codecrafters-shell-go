@@ -45,8 +45,10 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 		if err != nil {
 
 		}
-		resultado := string(resultadoByte)
-		return [][]rune{[]rune(resultado + " ")}, 0
+		sugestaoLimpa := strings.TrimSpace(string(resultadoByte))
+		sugestaoFinal := sugestaoLimpa + " "
+		opciones := [][]rune{[]rune(sugestaoFinal)}
+		return opciones, 0
 
 	}
 	if textoDigitado == v.ultimoTextoDigitado {
