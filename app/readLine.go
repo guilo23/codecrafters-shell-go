@@ -59,11 +59,11 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 			for _, sugestao := range sugestoes {
 				sugestoesEncontradas[sugestao] = true
 			}
+		} else {
+			sugestaoFinal := sugestaoLimpa + " "
+			opciones := [][]rune{[]rune(sugestaoFinal)}
+			return opciones, 0
 		}
-		sugestaoFinal := sugestaoLimpa + " "
-		opciones := [][]rune{[]rune(sugestaoFinal)}
-		return opciones, 0
-
 	}
 	if textoDigitado == v.ultimoTextoDigitado {
 		v.contadorTab++
