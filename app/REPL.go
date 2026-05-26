@@ -83,8 +83,9 @@ func setComplete(w io.Writer, arg []string) {
 	} else if len(arg) == 3 && arg[0] == "-C" {
 		scriptPath := arg[1]
 		comando := arg[2]
-
 		completionRegistry[comando] = scriptPath
+	} else if len(arg) == 2 && arg[0] == "-r" {
+		completionRegistry[arg[1]] = ""
 	}
 }
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
