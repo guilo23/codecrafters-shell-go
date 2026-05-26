@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -38,6 +39,12 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 	textoDigitado := string(line[:pos])
 	if textoDigitado == "" {
 		return nil, 0
+	} else if completionRegistry[textoDigitado] != "" {
+		cmd := exec.Command(completionRegistry[textoDigitado])
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		cmd.Stdin = os.Stdin
+
 	}
 	if textoDigitado == v.ultimoTextoDigitado {
 		v.contadorTab++

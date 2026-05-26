@@ -74,10 +74,10 @@ func setComplete(w io.Writer, arg []string) {
 		comando := arg[1]
 		scriptPath, existe := completionRegistry[comando]
 		if existe {
-			// Se existir, exibe o formato normalizado com aspas simples
+
 			fmt.Fprintf(w, "complete -C '%s' %s\n", scriptPath, comando)
 		} else {
-			// Se não existir, exibe o erro do estágio anterior
+
 			fmt.Fprintf(w, "complete: %s: no completion specification\n", comando)
 		}
 	} else if len(arg) == 3 && arg[0] == "-C" {
