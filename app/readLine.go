@@ -43,10 +43,10 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 		cmd := exec.Command(completionRegistry[textoDigitado])
 		resultadoByte, err := cmd.Output()
 		if err != nil {
-			
+
 		}
 		resultado := string(resultadoByte)
-		fmt.Print(resultado)
+		return [][]rune{[]rune(resultado + " ")}, 0
 
 	}
 	if textoDigitado == v.ultimoTextoDigitado {
