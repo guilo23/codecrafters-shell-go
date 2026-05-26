@@ -37,6 +37,7 @@ type validadorTabCompleter struct {
 
 func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, length int) {
 	textoDigitado := string(line[:pos])
+	sugestoesEncontradas := make(map[string]bool)
 	if textoDigitado == "" {
 		return nil, 0
 	} else if completionRegistry[strings.Fields(textoDigitado)[0]] != "" {
@@ -53,6 +54,11 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 			v.ultimoTextoDigitado = ""
 			return nil, 0
 		}
+		if len(sugestaoLimpa) > 1 {
+			for _, sugestao := range sugestaoLimpa {
+				sugestoesEncontradas[string(sugestao)] = true
+			}
+		}
 		sugestaoFinal := sugestaoLimpa + " "
 		opciones := [][]rune{[]rune(sugestaoFinal)}
 		return opciones, 0
@@ -65,7 +71,6 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 		v.contadorTab = 1
 	}
 
-	sugestoesEncontradas := make(map[string]bool)
 	var alvoBusca string
 
 	if strings.Contains(textoDigitado, " ") {
