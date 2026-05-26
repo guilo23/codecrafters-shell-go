@@ -73,7 +73,7 @@ func setComplete(w io.Writer, arg []string) {
 	if len(arg) == 2 && arg[0] == "-p" {
 		comando := arg[1]
 		scriptPath, existe := completionRegistry[comando]
-		if existe && scriptPath != "" {
+		if existe {
 			fmt.Fprintf(w, "complete -C '%s' %s\n", scriptPath, comando)
 		} else {
 
@@ -84,7 +84,7 @@ func setComplete(w io.Writer, arg []string) {
 		comando := arg[2]
 		completionRegistry[comando] = scriptPath
 	} else if len(arg) == 2 && arg[0] == "-r" {
-		completionRegistry[arg[1]] = ""
+		delete(completionRegistry, arg[1])
 	}
 }
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
