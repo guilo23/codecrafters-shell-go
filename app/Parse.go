@@ -88,6 +88,7 @@ func extractRedirect(input string) (string, string, string, bool) {
 	return comandoLimpo, arquivoDestino, tipo, true
 }
 func Background(args []string) {
+	fmt.Printf("cheguei aqui")
 	cmd := exec.Command(args[0], args[1])
 	cmd.Start()
 	pid := cmd.Process.Pid
