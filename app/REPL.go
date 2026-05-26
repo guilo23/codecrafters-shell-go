@@ -15,6 +15,7 @@ var builting = map[string]bool{
 	"exit":     true,
 	"pwd":      true,
 	"complete": true,
+	"jobs":     true,
 }
 
 var completionRegistry = make(map[string]string)
