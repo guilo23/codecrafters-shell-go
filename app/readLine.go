@@ -40,9 +40,19 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 	sugestoesEncontradas := make(map[string]bool)
 	if textoDigitado == "" {
 		return nil, 0
-	} else if completionRegistry[strings.Fields(textoDigitado)[0]] != "" {
+	}
+	if textoDigitado == v.ultimoTextoDigitado {
+		v.contadorTab++
+	} else {
+		v.ultimoTextoDigitado = textoDigitado
+		v.contadorTab = 1
+	}
+
+	var alvoBusca string
+
+	if completionRegistry[strings.Fields(textoDigitado)[0]] != "" {
 		tmp := strings.Fields(textoDigitado)
-		cmd := exec.Command(completionRegistry[tmp[0]])
+		cmd := exec.Command(completionRegistry[tmp[0]], tmp[len(tmp)-1], tmp[len(tmp)-2])
 		resultadoByte, err := cmd.Output()
 		if err != nil {
 
@@ -57,82 +67,76 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 		sugestoes := strings.Split(sugestaoLimpa, "\n")
 		for _, sugestao := range sugestoes {
 			sugestoesEncontradas[sugestao] = true
+			ultimoEspacoIdx := strings.LastIndex(textoDigitado, " ")
+			alvoBusca = textoDigitado[ultimoEspacoIdx+1:]
 		}
-	}
-	if textoDigitado == v.ultimoTextoDigitado {
-		v.contadorTab++
 	} else {
-		v.ultimoTextoDigitado = textoDigitado
-		v.contadorTab = 1
-	}
+		if strings.Contains(textoDigitado, " ") {
 
-	var alvoBusca string
+			ultimoEspacoIdx := strings.LastIndex(textoDigitado, " ")
+			alvoBusca = textoDigitado[ultimoEspacoIdx+1:]
 
-	if strings.Contains(textoDigitado, " ") {
+			diretorioDeBusca := "."
+			prefixoArquivo := alvoBusca
 
-		ultimoEspacoIdx := strings.LastIndex(textoDigitado, " ")
-		alvoBusca = textoDigitado[ultimoEspacoIdx+1:]
+			if strings.Contains(alvoBusca, "/") {
+				ultimoSlashIdx := strings.LastIndex(alvoBusca, "/")
 
-		diretorioDeBusca := "."
-		prefixoArquivo := alvoBusca
+				diretorioDeBusca = alvoBusca[:ultimoSlashIdx+1]
 
-		if strings.Contains(alvoBusca, "/") {
-			ultimoSlashIdx := strings.LastIndex(alvoBusca, "/")
+				prefixoArquivo = alvoBusca[ultimoSlashIdx+1:]
+			}
 
-			diretorioDeBusca = alvoBusca[:ultimoSlashIdx+1]
-
-			prefixoArquivo = alvoBusca[ultimoSlashIdx+1:]
-		}
-
-		arquivos, err := os.ReadDir(diretorioDeBusca)
-		if err == nil {
-			for _, arquivo := range arquivos {
-				nomeArquivo := arquivo.Name()
-				if strings.HasPrefix(nomeArquivo, prefixoArquivo) {
-					var caminhoCompleto string
-					if diretorioDeBusca == "." && arquivo.IsDir() {
-						caminhoCompleto = nomeArquivo + "/"
-					} else if diretorioDeBusca == "." {
-						caminhoCompleto = nomeArquivo
-					} else {
-						if arquivo.IsDir() {
-							caminhoCompleto = diretorioDeBusca + nomeArquivo + "/"
+			arquivos, err := os.ReadDir(diretorioDeBusca)
+			if err == nil {
+				for _, arquivo := range arquivos {
+					nomeArquivo := arquivo.Name()
+					if strings.HasPrefix(nomeArquivo, prefixoArquivo) {
+						var caminhoCompleto string
+						if diretorioDeBusca == "." && arquivo.IsDir() {
+							caminhoCompleto = nomeArquivo + "/"
+						} else if diretorioDeBusca == "." {
+							caminhoCompleto = nomeArquivo
 						} else {
-							caminhoCompleto = diretorioDeBusca + nomeArquivo
+							if arquivo.IsDir() {
+								caminhoCompleto = diretorioDeBusca + nomeArquivo + "/"
+							} else {
+								caminhoCompleto = diretorioDeBusca + nomeArquivo
+							}
 						}
+						sugestoesEncontradas[caminhoCompleto] = true
 					}
-					sugestoesEncontradas[caminhoCompleto] = true
 				}
 			}
-		}
-	} else {
+		} else {
 
-		alvoBusca = textoDigitado
+			alvoBusca = textoDigitado
 
-		for _, cmd := range comandosValidos {
-			if strings.HasPrefix(cmd, alvoBusca) {
-				sugestoesEncontradas[cmd] = true
+			for _, cmd := range comandosValidos {
+				if strings.HasPrefix(cmd, alvoBusca) {
+					sugestoesEncontradas[cmd] = true
+				}
 			}
-		}
 
-		pathenv := os.Getenv("PATH")
-		diretorios := filepath.SplitList(pathenv)
+			pathenv := os.Getenv("PATH")
+			diretorios := filepath.SplitList(pathenv)
 
-		for _, dir := range diretorios {
-			arquivos, err := os.ReadDir(dir)
-			if err != nil {
-				continue
-			}
-			for _, arquivo := range arquivos {
-				if arquivo.IsDir() {
+			for _, dir := range diretorios {
+				arquivos, err := os.ReadDir(dir)
+				if err != nil {
 					continue
 				}
-				nomeArquivo := arquivo.Name()
+				for _, arquivo := range arquivos {
+					if arquivo.IsDir() {
+						continue
+					}
+					nomeArquivo := arquivo.Name()
 
-				if strings.HasPrefix(nomeArquivo, alvoBusca) {
-					info, err := arquivo.Info()
-					if err == nil && info.Mode()&0111 != 0 {
-						sugestoesEncontradas[nomeArquivo] = true
+					if strings.HasPrefix(nomeArquivo, alvoBusca) {
+						info, err := arquivo.Info()
+						if err == nil && info.Mode()&0111 != 0 {
+							sugestoesEncontradas[nomeArquivo] = true
+						}
 					}
 				}
 			}
