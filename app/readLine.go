@@ -55,8 +55,9 @@ func (v *validadorTabCompleter) Do(line []rune, pos int) (newLine [][]rune, leng
 			return nil, 0
 		}
 		if len(sugestaoLimpa) > 1 {
-			for _, sugestao := range sugestaoLimpa {
-				sugestoesEncontradas[string(sugestao)] = true
+			sugestoes := strings.Split(sugestaoLimpa, "\n")
+			for _, sugestao := range sugestoes {
+				sugestoesEncontradas[sugestao] = true
 			}
 		}
 		sugestaoFinal := sugestaoLimpa + " "
