@@ -74,7 +74,7 @@ func main() {
 		case "cd":
 			SetCd(commands[1:])
 		case "complete":
-			setComplete(commands[1:])
+			setComplete(outputTarget, commands[1:])
 		default:
 			ExecuteCommand(commands, outputTarget, errorTarget)
 		}

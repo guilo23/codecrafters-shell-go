@@ -17,6 +17,8 @@ var builting = map[string]bool{
 	"complete": true,
 }
 
+var completionRegistry = make(map[string]string)
+
 func SetEcho(w io.Writer, args []string) {
 	fmt.Fprintln(w, strings.Join(args, " "))
 }
@@ -67,9 +69,19 @@ func SetCd(args []string) {
 		)
 	}
 }
-func setComplete(arg []string) {
+func setComplete(w io.Writer, arg []string) {
 	if len(arg) == 2 && arg[0] == "-p" {
-		fmt.Printf("complete: %s: no completion specification\n", arg[1])
+		comando := arg[1]
+		scriptPath, existe := completionRegistry[comando]
+		if existe {
+			// Se existir, exibe o formato normalizado com aspas simples
+			fmt.Fprintf(w, "complete -C '%s' %s\n", scriptPath, comando)
+		} else {
+			// Se não existir, exibe o erro do estágio anterior
+			fmt.Fprintf(w, "complete: %s: no completion specification\n", comando)
+		}
+	} else if len(arg) == 2 && arg[0] == "-C" {
+		completionRegistry[arg[0]] = arg[1]
 	}
 }
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
