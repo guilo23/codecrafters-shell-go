@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"os/exec"
 	"strings"
 )
@@ -59,7 +60,6 @@ func ParseInput(input string) ([]string, error) {
 func extractRedirect(input string) (string, string, string, bool) {
 	var partes []string
 	var tipo string
-
 	if strings.Contains(input, "1>>") {
 		partes = strings.SplitN(input, "1>>", 2)
 		tipo = "appendStdout"
@@ -69,7 +69,6 @@ func extractRedirect(input string) (string, string, string, bool) {
 	} else if strings.Contains(input, ">>") {
 		partes = strings.SplitN(input, ">>", 2)
 		tipo = "appendStdout"
-
 	} else if strings.Contains(input, "1>") {
 		partes = strings.SplitN(input, "1>", 2)
 		tipo = "stdout"
@@ -92,6 +91,9 @@ func extractRedirect(input string) (string, string, string, bool) {
 func Background(args []string) {
 	jobCount++
 	cmd := exec.Command(args[0], args[1:]...)
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+
 	cmd.Start()
 	pid := cmd.Process.Pid
 	fmt.Printf("[%d] %d\n", jobCount, pid)
