@@ -15,9 +15,7 @@ func main() {
 	rl := ReadlineInit()
 	defer rl.Close()
 	for {
-		for _, id := range jobsParaRemover {
-			delete(jobTable, id)
-		}
+		reapAuto()
 		line, err := rl.Readline()
 		if err == readline.ErrInterrupt {
 			continue
