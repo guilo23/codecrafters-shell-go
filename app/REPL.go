@@ -95,8 +95,7 @@ func setJobs() {
 	for _, job := range jobTable {
 		if job.JobID == plusJob {
 			fmt.Printf("[%d]+  %-23s %s &\n", job.JobID, job.Status, job.Command)
-		}
-		if job.JobID == minusJob {
+		} else if job.JobID == minusJob {
 			fmt.Printf("[%d]-  %-23s %s &\n", job.JobID, job.Status, job.Command)
 		} else {
 			fmt.Printf("[%d]   %-23s %s &\n", job.JobID, job.Status, job.Command)
