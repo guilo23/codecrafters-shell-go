@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"sort"
 	"strings"
 )
 
@@ -89,15 +90,28 @@ func setComplete(w io.Writer, arg []string) {
 	}
 }
 func setJobs() {
-	plusJob := len(jobTable)
-	minusJob := plusJob - 1
+	plusJob := -1
+	minusJob := -1
 	var jobsParaRemover []int
-
 	for _, job := range jobTable {
-
 		if !isJobRunning(job) {
 			job.Status = "Done"
 		}
+	}
+	var ids []int
+	for id := range jobTable {
+		ids = append(ids, id)
+	}
+	sort.Ints(ids)
+
+	if len(ids) > 0 {
+		plusJob = ids[len(ids)-1]
+	}
+	if len(ids) > 1 {
+		minusJob = ids[len(ids)-2]
+	}
+	for _, id := range ids {
+		job := jobTable[id]
 		marker := "   "
 		if job.JobID == plusJob {
 			marker = "+  "
