@@ -91,8 +91,10 @@ func setComplete(w io.Writer, arg []string) {
 func setJobs() {
 	plusJob := len(jobTable)
 	minusJob := plusJob - 1
-
 	for _, job := range jobTable {
+		if checkPid(job.PID) {
+			job.Status = "Done"
+		}
 		if job.JobID != plusJob && job.JobID != minusJob {
 			fmt.Printf("[%d]   %-23s %s &\n", job.JobID, job.Status, job.Command)
 		} else if job.JobID != plusJob {

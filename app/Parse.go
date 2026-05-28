@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"syscall"
 )
 
 type Job struct {
@@ -113,4 +114,18 @@ func Background(args []string) {
 		Status:  "Running",
 	}
 	fmt.Printf("[%d] %d\n", jobCount, jobTable[jobCount].PID)
+}
+func checkPid(pid int) bool {
+	processo, err := os.FindProcess(pid)
+	if err != nil {
+		return false
+	}
+	err = processo.Signal(syscall.Signal(0))
+	if err == nil {
+		return true
+	}
+	if err.Error() == os.ErrProcessDone.Error() || err.Error() == "no such process" {
+		return false
+	}
+	return true
 }
