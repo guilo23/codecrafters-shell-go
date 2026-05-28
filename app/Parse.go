@@ -127,7 +127,4 @@ func Background(args []string) {
 			jobsParaRemover = append(jobsParaRemover, job.JobID)
 		}
 	}(jobCount, cmd)
-	for _, id := range jobsParaRemover {
-		delete(jobTable, id)
-	}
 }

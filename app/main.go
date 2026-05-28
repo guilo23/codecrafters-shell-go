@@ -11,6 +11,11 @@ import (
 var _ = fmt.Print
 
 func main() {
+
+	for _, id := range jobsParaRemover {
+		delete(jobTable, id)
+	}
+
 	rl := ReadlineInit()
 	defer rl.Close()
 	for {
@@ -27,7 +32,6 @@ func main() {
 
 		comandoTratado, arquivoDestino, tipoRedirect, temRedirect := extractRedirect(line)
 
-		// 2. Agora sim, passamos o comando limpo para o seu Parser processar as aspas/argumentos
 		commands, err := ParseInput(comandoTratado)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "Error parsing input:", err)
@@ -37,7 +41,6 @@ func main() {
 			continue
 		}
 
-		// 3. Configura o destino padrão (tela)
 		var outputTarget io.Writer = os.Stdout
 		var errorTarget io.Writer = os.Stderr
 		var fileToClose *os.File
