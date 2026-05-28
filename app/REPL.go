@@ -89,9 +89,18 @@ func setComplete(w io.Writer, arg []string) {
 	}
 }
 func setJobs() {
-	for _, job := range jobTable {
+	plusJob := len(jobTable) - 1
+	minusJob := plusJob - 1
 
-		fmt.Printf("[%d]+  %-23s %s &\n", job.JobID, job.Status, job.Command)
+	for _, job := range jobTable {
+		if job.JobID == plusJob {
+			fmt.Printf("[%d]+  %-23s %s &\n", job.JobID, job.Status, job.Command)
+		}
+		if job.JobID == minusJob {
+			fmt.Printf("[%d]-  %-23s %s &\n", job.JobID, job.Status, job.Command)
+		} else {
+			fmt.Printf("[%d]   %-23s %s &\n", job.JobID, job.Status, job.Command)
+		}
 	}
 }
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
