@@ -12,14 +12,12 @@ var _ = fmt.Print
 
 func main() {
 
-	for _, id := range jobsParaRemover {
-		delete(jobTable, id)
-	}
-
 	rl := ReadlineInit()
 	defer rl.Close()
 	for {
-
+		for _, id := range jobsParaRemover {
+			delete(jobTable, id)
+		}
 		line, err := rl.Readline()
 		if err == readline.ErrInterrupt {
 			continue
