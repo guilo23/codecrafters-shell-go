@@ -7,6 +7,15 @@ import (
 	"strings"
 )
 
+type Job struct {
+	JobID   int
+	PID     int
+	Command string
+	Status  string
+}
+
+var jobTable = make(map[int]Job)
+
 var jobCount int
 
 func ParseInput(input string) ([]string, error) {
@@ -44,6 +53,7 @@ func ParseInput(input string) ([]string, error) {
 			}
 			continue
 		}
+
 		actualArgs.WriteRune(runes[command])
 	}
 	if escaped {
@@ -90,11 +100,17 @@ func extractRedirect(input string) (string, string, string, bool) {
 }
 func Background(args []string) {
 	jobCount++
+
 	cmd := exec.Command(args[0], args[1:]...)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 
 	cmd.Start()
-	pid := cmd.Process.Pid
-	fmt.Printf("[%d] %d\n", jobCount, pid)
+	jobTable[jobCount] = Job{
+		JobID:   jobCount,
+		PID:     cmd.Process.Pid,
+		Command: args[0] + args[1],
+		Status:  "Running",
+	}
+	fmt.Printf("[%d] %d\n", jobCount, jobTable[jobCount].PID)
 }

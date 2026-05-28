@@ -88,8 +88,11 @@ func setComplete(w io.Writer, arg []string) {
 		delete(completionRegistry, arg[1])
 	}
 }
-func setJobs(args []string) {
+func setJobs() {
+	for _, job := range jobTable {
 
+		fmt.Printf("[%d]+  %-24s %s &\n", job.JobID, job.Status, job.Command)
+	}
 }
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
 	if len(args) == 0 {
