@@ -16,6 +16,7 @@ type Job struct {
 }
 
 var jobTable = make(map[int]Job)
+var jobsParaRemover []int
 
 var jobCount int
 
@@ -123,24 +124,10 @@ func Background(args []string) {
 		if job, existe := jobTable[id]; existe {
 			job.Status = "Done"
 			jobTable[id] = job
+			jobsParaRemover = append(jobsParaRemover, job.JobID)
 		}
 	}(jobCount, cmd)
-}
-func isJobRunning(job Job) bool {
-	if job.Status == "Done" {
-		return false
-	}
-	if job.Cmd.ProcessState != nil && job.Cmd.ProcessState.Exited() {
-		return false
-	}
-	done := make(chan error, 1)
-	go func() {
-		done <- job.Cmd.Wait()
-	}()
-	select {
-	case <-done:
-		return false
-	default:
-		return true
+	for _, id := range jobsParaRemover {
+		delete(jobTable, id)
 	}
 }
