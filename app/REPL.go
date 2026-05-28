@@ -91,6 +91,7 @@ func setComplete(w io.Writer, arg []string) {
 func setJobs() {
 	plusJob := len(jobTable)
 	minusJob := plusJob - 1
+	var jobsParaRemover []int
 
 	for _, job := range jobTable {
 
@@ -105,9 +106,13 @@ func setJobs() {
 		}
 		if job.Status == "Done" {
 			fmt.Printf("[%d]%s%-24s %s\n", job.JobID, marker, job.Status, job.Command)
+			jobsParaRemover = append(jobsParaRemover, job.JobID)
 		} else {
 			fmt.Printf("[%d]%s%-24s %s &\n", job.JobID, marker, job.Status, job.Command)
 		}
+	}
+	for _, id := range jobsParaRemover {
+		delete(jobTable, id)
 	}
 }
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
