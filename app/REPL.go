@@ -89,8 +89,8 @@ func setComplete(w io.Writer, arg []string) {
 	}
 }
 func setJobs() {
-	plusJob := len(jobTable) - 1
-	minusJob := plusJob - 1
+	plusJob := len(jobTable)
+	minusJob := plusJob
 
 	for _, job := range jobTable {
 		if job.JobID == plusJob {
