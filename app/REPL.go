@@ -91,16 +91,22 @@ func setComplete(w io.Writer, arg []string) {
 func setJobs() {
 	plusJob := len(jobTable)
 	minusJob := plusJob - 1
+
 	for _, job := range jobTable {
-		if checkPid(job.PID) {
+
+		if !isJobRunning(job) {
 			job.Status = "Done"
 		}
-		if job.JobID != plusJob && job.JobID != minusJob {
-			fmt.Printf("[%d]   %-23s %s &\n", job.JobID, job.Status, job.Command)
-		} else if job.JobID != plusJob {
-			fmt.Printf("[%d]-  %-23s %s &\n", job.JobID, job.Status, job.Command)
+		marker := "   "
+		if job.JobID == plusJob {
+			marker = "+  "
+		} else if job.JobID == minusJob {
+			marker = "-  "
+		}
+		if job.Status == "Done" {
+			fmt.Printf("[%d]%s%-24s %s\n", job.JobID, marker, job.Status, job.Command)
 		} else {
-			fmt.Printf("[%d]+  %-23s %s &\n", job.JobID, job.Status, job.Command)
+			fmt.Printf("[%d]%s%-24s %s &\n", job.JobID, marker, job.Status, job.Command)
 		}
 	}
 }

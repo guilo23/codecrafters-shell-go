@@ -5,7 +5,6 @@ import (
 	"os"
 	"os/exec"
 	"strings"
-	"syscall"
 )
 
 type Job struct {
@@ -13,6 +12,7 @@ type Job struct {
 	PID     int
 	Command string
 	Status  string
+	Cmd     *exec.Cmd
 }
 
 var jobTable = make(map[int]Job)
@@ -112,20 +112,25 @@ func Background(args []string) {
 		PID:     cmd.Process.Pid,
 		Command: args[0] + " " + args[1],
 		Status:  "Running",
+		Cmd:     cmd,
 	}
 	fmt.Printf("[%d] %d\n", jobCount, jobTable[jobCount].PID)
 }
-func checkPid(pid int) bool {
-	processo, err := os.FindProcess(pid)
-	if err != nil {
-		return true
-	}
-	err = processo.Signal(syscall.Signal(0))
-	if err == nil {
+func isJobRunning(job *Job) bool {
+	if job.Status == "Done" {
 		return false
 	}
-	if err.Error() == os.ErrProcessDone.Error() || err.Error() == "no such process" {
+	if job.Cmd.ProcessState != nil && job.Cmd.ProcessState.Exited() {
+		return false
+	}
+	done := make(chan error, 1)
+	go func() {
+		done <- job.Cmd.Wait()
+	}()
+	select {
+	case <-done:
+		return false
+	default:
 		return true
 	}
-	return true
 }
