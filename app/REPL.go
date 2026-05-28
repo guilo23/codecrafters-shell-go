@@ -93,12 +93,7 @@ func setJobs() {
 	plusJob := -1
 	minusJob := -1
 	var jobsParaRemover []int
-	for id, job := range jobTable {
-		if !isJobRunning(job) {
-			job.Status = "Done"
-			jobTable[id] = job
-		}
-	}
+
 	var ids []int
 	for id := range jobTable {
 		ids = append(ids, id)

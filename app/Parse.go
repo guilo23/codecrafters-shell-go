@@ -115,6 +115,16 @@ func Background(args []string) {
 		Cmd:     cmd,
 	}
 	fmt.Printf("[%d] %d\n", jobCount, jobTable[jobCount].PID)
+
+	go func(id int, c *exec.Cmd) {
+
+		_ = c.Wait()
+
+		if job, existe := jobTable[id]; existe {
+			job.Status = "Done"
+			jobTable[id] = job
+		}
+	}(jobCount, cmd)
 }
 func isJobRunning(job Job) bool {
 	if job.Status == "Done" {
