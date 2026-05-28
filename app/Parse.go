@@ -118,14 +118,14 @@ func Background(args []string) {
 func checkPid(pid int) bool {
 	processo, err := os.FindProcess(pid)
 	if err != nil {
-		return false
+		return true
 	}
 	err = processo.Signal(syscall.Signal(0))
 	if err == nil {
-		return true
-	}
-	if err.Error() == os.ErrProcessDone.Error() || err.Error() == "no such process" {
 		return false
 	}
-	return true
+	if err.Error() == os.ErrProcessDone.Error() || err.Error() == "no such process" {
+		return true
+	}
+	return false
 }
