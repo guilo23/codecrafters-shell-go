@@ -93,12 +93,12 @@ func setJobs() {
 	minusJob := plusJob - 1
 
 	for _, job := range jobTable {
-		if job.JobID == plusJob {
-			fmt.Printf("[%d]+  %-23s %s &\n", job.JobID, job.Status, job.Command)
-		} else if job.JobID == minusJob {
+		if job.JobID != plusJob && job.JobID != minusJob {
+			fmt.Printf("[%d]   %-23s %s &\n", job.JobID, job.Status, job.Command)
+		} else if job.JobID != plusJob {
 			fmt.Printf("[%d]-  %-23s %s &\n", job.JobID, job.Status, job.Command)
 		} else {
-			fmt.Printf("[%d]   %-23s %s &\n", job.JobID, job.Status, job.Command)
+			fmt.Printf("[%d]+  %-23s %s &\n", job.JobID, job.Status, job.Command)
 		}
 	}
 }
