@@ -91,7 +91,7 @@ func setComplete(w io.Writer, arg []string) {
 func setJobs() {
 	for _, job := range jobTable {
 
-		fmt.Printf("[%d]+  %-23s %s  &\n", job.JobID, job.Status, job.Command)
+		fmt.Printf("[%d]+  %-23s %s &\n", job.JobID, job.Status, job.Command)
 	}
 }
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
