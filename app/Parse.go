@@ -116,7 +116,7 @@ func Background(args []string) {
 	}
 	fmt.Printf("[%d] %d\n", jobCount, jobTable[jobCount].PID)
 }
-func isJobRunning(job *Job) bool {
+func isJobRunning(job Job) bool {
 	if job.Status == "Done" {
 		return false
 	}

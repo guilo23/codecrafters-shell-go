@@ -44,7 +44,6 @@ func main() {
 		var file *os.File
 
 		if temRedirect {
-			// os.O_TRUNC limpa o arquivo existente. 0644 dá permissão de leitura/escrita.
 			if tipoRedirect == "appendStdout" || tipoRedirect == "appendStderr" {
 				file, err = os.OpenFile(arquivoDestino, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0644)
 			} else {
