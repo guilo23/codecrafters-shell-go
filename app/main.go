@@ -81,7 +81,7 @@ func main() {
 		case "complete":
 			setComplete(outputTarget, commands[1:])
 		case "jobs":
-			setJobs(commands[1:])
+			setJobs()
 		default:
 			ExecuteCommand(commands, outputTarget, errorTarget)
 		}
