@@ -127,5 +127,5 @@ func checkPid(pid int) bool {
 	if err.Error() == os.ErrProcessDone.Error() || err.Error() == "no such process" {
 		return true
 	}
-	return false
+	return true
 }
