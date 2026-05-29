@@ -155,12 +155,6 @@ func reapAuto() {
 	}
 	for _, id := range ids {
 		job := jobTable[id]
-		marker := "   "
-		if job.JobID == plusJob {
-			marker = "+  "
-		} else if job.JobID == minusJob {
-			marker = "-  "
-		}
 		if job.Status == "Done" {
 			// fmt.Printf("[%d]%s%-24s %s\n", job.JobID, marker, job.Status, job.Command)
 			jobsParaRemover = append(jobsParaRemover, job.JobID)
