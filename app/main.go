@@ -26,10 +26,8 @@ func main() {
 			fmt.Println("erro de leitura", err)
 			break
 		}
-		for {
-			if !strings.HasPrefix(strings.TrimSpace(line), "jobs") {
-				reapAuto()
-			}
+		if !strings.HasPrefix(strings.TrimSpace(line), "jobs") {
+			reapAuto()
 		}
 
 		comandoTratado, arquivoDestino, tipoRedirect, temRedirect := extractRedirect(line)
