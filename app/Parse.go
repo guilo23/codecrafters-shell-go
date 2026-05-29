@@ -138,21 +138,11 @@ func Background(args []string) {
 
 }
 func reapAuto() {
-	plusJob := -1
-	minusJob := -1
-
 	var ids []int
 	for id := range jobTable {
 		ids = append(ids, id)
 	}
 	sort.Ints(ids)
-
-	if len(ids) > 0 {
-		plusJob = ids[len(ids)-1]
-	}
-	if len(ids) > 1 {
-		minusJob = ids[len(ids)-2]
-	}
 	for _, id := range ids {
 		job := jobTable[id]
 		if job.Status == "Done" {
