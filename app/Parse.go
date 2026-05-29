@@ -120,7 +120,7 @@ func Background(args []string) {
 	jobTable[jobCount] = Job{
 		JobID:   jobCount,
 		PID:     cmd.Process.Pid,
-		Command: strings.Join(args, ""),
+		Command: strings.Join(args, " "),
 		Status:  "Running",
 		Cmd:     cmd,
 	}
