@@ -115,10 +115,10 @@ func setJobs() {
 			marker = "-  "
 		}
 		if job.Status == "Done" {
-			fmt.Printf("[%d]%s%-24s %s\n", job.JobID, marker, job.Status, job.Command)
+			fmt.Printf("[%d]%s%-22s %s\n", job.JobID, marker, job.Status, job.Command)
 			jobsParaRemover = append(jobsParaRemover, job.JobID)
 		} else {
-			fmt.Printf("[%d]%s%-24s %s &\n", job.JobID, marker, job.Status, job.Command)
+			fmt.Printf("[%d]%s%-22s %s &\n", job.JobID, marker, job.Status, job.Command)
 		}
 	}
 	for _, id := range jobsParaRemover {
