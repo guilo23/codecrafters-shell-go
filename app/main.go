@@ -15,7 +15,6 @@ func main() {
 	rl := ReadlineInit()
 	defer rl.Close()
 	for {
-		reapAuto()
 		line, err := rl.Readline()
 		if err == readline.ErrInterrupt {
 			continue
@@ -85,5 +84,6 @@ func main() {
 		if fileToClose != nil {
 			fileToClose.Close()
 		}
+		reapAuto()
 	}
 }
