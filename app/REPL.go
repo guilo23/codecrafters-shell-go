@@ -117,13 +117,16 @@ func setJobs() {
 		if job.Status == "Done" {
 			fmt.Printf("[%d]%s%-24s %s\n", job.JobID, marker, job.Status, job.Command)
 			jobsParaRemover = append(jobsParaRemover, job.JobID)
-			freeJobs = append(freeJobs, job.JobID)
 		} else {
 			fmt.Printf("[%d]%s%-24s %s &\n", job.JobID, marker, job.Status, job.Command)
 		}
 	}
 	for _, id := range jobsParaRemover {
 		delete(jobTable, id)
+		jobCount--
+		if jobCount < 0 {
+			jobCount = 0
+		}
 	}
 }
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
