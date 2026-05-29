@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"strings"
 
 	"github.com/chzyer/readline"
 )
@@ -16,7 +15,7 @@ func main() {
 	rl := ReadlineInit()
 	defer rl.Close()
 	for {
-
+		reapAuto()
 		line, err := rl.Readline()
 		if err == readline.ErrInterrupt {
 			continue
@@ -26,10 +25,6 @@ func main() {
 			fmt.Println("erro de leitura", err)
 			break
 		}
-		if !strings.HasPrefix(strings.TrimSpace(line), "jobs") {
-			reapAuto()
-		}
-
 		comandoTratado, arquivoDestino, tipoRedirect, temRedirect := extractRedirect(line)
 
 		commands, err := ParseInput(comandoTratado)
