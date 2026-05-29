@@ -162,5 +162,8 @@ func reapAuto() {
 	for _, id := range jobsParaRemover {
 		delete(jobTable, id)
 		jobCount--
+		if jobCount < 0 {
+			jobCount = 0
+		}
 	}
 }
