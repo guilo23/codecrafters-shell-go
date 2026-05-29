@@ -123,10 +123,6 @@ func setJobs() {
 	}
 	for _, id := range jobsParaRemover {
 		delete(jobTable, id)
-		jobCount--
-		if jobCount < 0 {
-			jobCount = 0
-		}
 	}
 }
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {

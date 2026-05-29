@@ -102,7 +102,15 @@ func extractRedirect(input string) (string, string, string, bool) {
 	return comandoLimpo, arquivoDestino, tipo, true
 }
 func Background(args []string) {
-	jobCount++
+	i := 1
+	for {
+		_, existe := jobTable[i]
+		if !existe {
+			jobCount = i
+			break
+		}
+		i++
+	}
 
 	cmd := exec.Command(args[0], args[1:]...)
 	cmd.Stdout = os.Stdout
@@ -161,9 +169,5 @@ func reapAuto() {
 	}
 	for _, id := range jobsParaRemover {
 		delete(jobTable, id)
-		jobCount--
-		if jobCount < 0 {
-			jobCount = 0
-		}
 	}
 }
