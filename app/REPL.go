@@ -142,3 +142,39 @@ func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
 		}
 	}
 }
+func forkFunc(esquerda []string, direita []string) {
+	pr, pw, err := os.Pipe()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Erro ao criar pipe:", err)
+		return
+	}
+
+	defer pr.Close()
+	defer pw.Close()
+
+	cmdEsquerda := exec.Command(esquerda[0], esquerda[1:]...)
+	cmdEsquerda.Stdin = os.Stdin
+	cmdEsquerda.Stdout = pw
+	cmdEsquerda.Stderr = os.Stderr
+
+	cmdDireita := exec.Command(direita[0], direita[1:]...)
+	cmdDireita.Stdin = pr
+	cmdDireita.Stdout = os.Stdout
+	cmdDireita.Stderr = os.Stderr
+
+	err = cmdEsquerda.Start()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Erro ao iniciar comando da esquerda:", err)
+		return
+	}
+	err = cmdDireita.Start()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Erro ao iniciar comando da Direita:", err)
+		return
+	}
+	pw.Close()
+
+	_ = cmdEsquerda.Wait()
+	_ = cmdDireita.Wait()
+
+}

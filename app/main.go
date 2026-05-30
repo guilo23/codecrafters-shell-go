@@ -25,7 +25,6 @@ func main() {
 			break
 		}
 		comandoTratado, arquivoDestino, tipoRedirect, temRedirect := extractRedirect(line)
-
 		commands, err := ParseInput(comandoTratado)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "Error parsing input:", err)
@@ -34,56 +33,61 @@ func main() {
 		if len(commands) == 0 {
 			continue
 		}
+		argsEsquerda, argsDireita, hasPipe := parsePipe(commands)
+		if hasPipe {
+			forkFunc(argsEsquerda, argsDireita)
+		} else {
+			commands = argsEsquerda
+			var outputTarget io.Writer = os.Stdout
+			var errorTarget io.Writer = os.Stderr
+			var fileToClose *os.File
+			var file *os.File
 
-		var outputTarget io.Writer = os.Stdout
-		var errorTarget io.Writer = os.Stderr
-		var fileToClose *os.File
-		var file *os.File
-
-		if temRedirect {
-			if tipoRedirect == "appendStdout" || tipoRedirect == "appendStderr" {
-				file, err = os.OpenFile(arquivoDestino, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0644)
-			} else {
-				file, err = os.OpenFile(arquivoDestino, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
+			if temRedirect {
+				if tipoRedirect == "appendStdout" || tipoRedirect == "appendStderr" {
+					file, err = os.OpenFile(arquivoDestino, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0644)
+				} else {
+					file, err = os.OpenFile(arquivoDestino, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
+				}
+				if err != nil {
+					fmt.Fprintln(os.Stderr, "Erro ao abrir arquivo:", err)
+					continue
+				}
+				fileToClose = file
+				if tipoRedirect == "stderr" || tipoRedirect == "appendStderr" {
+					errorTarget = file
+				} else {
+					outputTarget = file
+				}
 			}
-			if err != nil {
-				fmt.Fprintln(os.Stderr, "Erro ao abrir arquivo:", err)
+			if commands[len(commands)-1] == "&" {
+				commands = commands[:len(commands)-1]
+				Background(commands)
 				continue
 			}
-			fileToClose = file
-			if tipoRedirect == "stderr" || tipoRedirect == "appendStderr" {
-				errorTarget = file
-			} else {
-				outputTarget = file
-			}
-		}
-		if commands[len(commands)-1] == "&" {
-			commands = commands[:len(commands)-1]
-			Background(commands)
-			continue
-		}
 
-		switch commands[0] {
-		case "exit":
-			os.Exit(0)
-		case "pwd":
-			SetPwd(outputTarget, commands[1:])
-		case "echo":
-			SetEcho(outputTarget, commands[1:])
-		case "type":
-			SetType(outputTarget, commands[1:])
-		case "cd":
-			SetCd(commands[1:])
-		case "complete":
-			setComplete(outputTarget, commands[1:])
-		case "jobs":
-			setJobs()
-		default:
-			ExecuteCommand(commands, outputTarget, errorTarget)
+			switch commands[0] {
+			case "exit":
+				os.Exit(0)
+			case "pwd":
+				SetPwd(outputTarget, commands[1:])
+			case "echo":
+				SetEcho(outputTarget, commands[1:])
+			case "type":
+				SetType(outputTarget, commands[1:])
+			case "cd":
+				SetCd(commands[1:])
+			case "complete":
+				setComplete(outputTarget, commands[1:])
+			case "jobs":
+				setJobs()
+			default:
+				ExecuteCommand(commands, outputTarget, errorTarget)
+			}
+			if fileToClose != nil {
+				fileToClose.Close()
+			}
+			reapAuto()
 		}
-		if fileToClose != nil {
-			fileToClose.Close()
-		}
-		reapAuto()
 	}
 }
