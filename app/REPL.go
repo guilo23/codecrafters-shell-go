@@ -235,18 +235,20 @@ func multiForkFunc(estagios [][]string) {
 	// Espera todos os estágios do pipeline terminarem
 	wg.Wait()
 }
-func forkBuiltin(args []string, w io.Reader, r io.Writer) {
+func forkBuiltin(args []string, entrada io.Reader, saida io.Writer) {
 	switch args[0] {
 	case "echo":
-		SetEcho(r, args[1:])
+		SetEcho(saida, args[1:])
 	case "pwd":
-		SetPwd(r, args[1:])
+		SetPwd(saida, args[1:])
 	case "type":
-		SetType(r, args[1:])
+		SetType(saida, args[1:])
 	default:
 		cmd := exec.Command(args[0], args[1:]...)
-		cmd.Stdin = w
-		cmd.Stdout = r
+
+		// Vinculação direta e sem margem para erros de inversão:
+		cmd.Stdin = entrada
+		cmd.Stdout = saida
 		cmd.Stderr = os.Stderr
 
 		err := cmd.Run()
