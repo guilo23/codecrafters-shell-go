@@ -35,9 +35,8 @@ func main() {
 		}
 		args := parsePipe(commands)
 		if args != nil {
-			forkFunc(argsEsquerda, argsDireita)
+			forkFunc(args)
 		} else {
-			commands = argsEsquerda
 			var outputTarget io.Writer = os.Stdout
 			var errorTarget io.Writer = os.Stderr
 			var fileToClose *os.File
