@@ -174,7 +174,7 @@ func reapAuto() {
 func parsePipe(line []string) (esquerda []string, direita []string, hasPipe bool) {
 	for i, cmd := range line {
 		if cmd == "|" {
-			return esquerda[:i], direita[i+1:], true
+			return line[:i], line[i+1:], true
 		}
 	}
 	return line, nil, false
