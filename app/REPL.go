@@ -173,8 +173,9 @@ func multiForkFunc(estagios [][]string) {
 	var wg sync.WaitGroup
 	numEstagios := len(estagios)
 
-	// Lista para guardar todos os escritores que o processo pai precisa fechar depois
+	// Listas para fechar os arquivos no processo pai após disparar o loop
 	var escritoresParaFechar []*os.File
+	var leitoresParaFechar []*os.File
 
 	for i, comando := range estagios {
 		var stdinDoEstagio io.Reader = inputAtual
@@ -192,14 +193,19 @@ func multiForkFunc(estagios [][]string) {
 			}
 			stdoutDoEstagio = pw
 			inputAtual = pr
-			
-			// Guardamos para fechar no escopo do pai depois que o loop terminar
+
 			escritoresParaFechar = append(escritoresParaFechar, pw)
+			leitoresParaFechar = append(leitoresParaFechar, pr)
 		} else {
 			stdoutDoEstagio = os.Stdout
 		}
 
-		localComando := comando
+		// === CORREÇÃO 1: ISOLAMENTO REAL DE MEMÓRIA ===
+		// Forçamos a criação de um novo espaço físico na memória para os argumentos.
+		// Isso impede que a goroutine do "cat" seja atropelada pelos argumentos do "wc".
+		localComando := make([]string, len(comando))
+		copy(localComando, comando)
+
 		localStdin := stdinDoEstagio
 		localStdout := stdoutDoEstagio
 		localPw := pw
@@ -210,22 +216,23 @@ func multiForkFunc(estagios [][]string) {
 
 			forkBuiltin(cmdArgs, entrada, saida)
 
-			// O próprio comando fecha a sua saída quando termina
 			if escritorDoPipe != nil {
 				escritorDoPipe.Close()
 			}
 		}(localComando, localStdin, localStdout, localPw)
 	}
 
-	// === O PONTO CHAVE DA CORREÇÃO ===
-	// Agora que TODOS os comandos foram disparados e as cópias dos arquivos foram 
-	// entregues com sucesso para as Goroutines, o processo pai fecha com segurança 
-	// as suas próprias referências.
+	// === CORREÇÃO 2: FECHAMENTO COMPLETO NO PAI ===
+	// O processo pai precisa abrir mão de todas as pontas dos canos criados,
+	// senão os comandos filhos ficam esperando dados eternamente.
 	for _, pw := range escritoresParaFechar {
 		pw.Close()
 	}
+	for _, pr := range leitoresParaFechar {
+		pr.Close()
+	}
 
-	// Espera todo mundo terminar
+	// Espera todos os estágios do pipeline terminarem
 	wg.Wait()
 }
 func forkBuiltin(args []string, w io.Reader, r io.Writer) {
