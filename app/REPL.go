@@ -153,12 +153,12 @@ func forkFunc(esquerda []string, direita []string) {
 
 	go func() {
 		forkBuiltin(esquerda, os.Stdin, pw)
-		pw.Close()
+		defer pw.Close()
 		close(chEsquerda)
 	}()
 	go func() {
 		forkBuiltin(direita, pr, os.Stdout)
-		pr.Close()
+		defer pr.Close()
 		close(chDireita)
 	}()
 
