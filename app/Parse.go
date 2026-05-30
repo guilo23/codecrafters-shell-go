@@ -171,11 +171,22 @@ func reapAuto() {
 		delete(jobTable, id)
 	}
 }
-func parsePipe(line []string) (esquerda []string, direita []string, hasPipe bool) {
-	for i, cmd := range line {
+func parsePipe(line []string) [][]string {
+	var estagios [][]string
+	var actualLine []string
+	for _, cmd := range line {
 		if cmd == "|" {
-			return line[:i], line[i+1:], true
+			if len(actualLine) > 0 {
+
+				estagios = append(estagios, actualLine)
+				actualLine = nil
+			}
+		} else {
+			actualLine = append(actualLine, cmd)
 		}
 	}
-	return line, nil, false
+	if len(actualLine) > 0 {
+		estagios = append(estagios, actualLine)
+	}
+	return estagios
 }

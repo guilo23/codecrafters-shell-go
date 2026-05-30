@@ -142,7 +142,7 @@ func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
 		}
 	}
 }
-func forkFunc(esquerda []string, direita []string) {
+func forkFunc(args [][]string) {
 	pr, pw, err := os.Pipe()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "Erro ao criar pipe:", err)
@@ -152,12 +152,12 @@ func forkFunc(esquerda []string, direita []string) {
 	chDireita := make(chan struct{})
 
 	go func() {
-		forkBuiltin(esquerda, os.Stdin, pw)
+		forkBuiltin(args[0][0:], os.Stdin, pw)
 		defer pw.Close()
 		close(chEsquerda)
 	}()
 	go func() {
-		forkBuiltin(direita, pr, os.Stdout)
+		forkBuiltin(args[1][0:], pr, os.Stdout)
 		defer pr.Close()
 		close(chDireita)
 	}()

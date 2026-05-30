@@ -33,8 +33,8 @@ func main() {
 		if len(commands) == 0 {
 			continue
 		}
-		argsEsquerda, argsDireita, hasPipe := parsePipe(commands)
-		if hasPipe {
+		args := parsePipe(commands)
+		if args != nil {
 			forkFunc(argsEsquerda, argsDireita)
 		} else {
 			commands = argsEsquerda
