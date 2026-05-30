@@ -182,7 +182,9 @@ func forkBuiltin(args []string, w io.Reader, r io.Writer) {
 
 		err := cmd.Run()
 		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
+			if strings.Contains(err.Error(), "broken pipe") {
+				return
 		}
+		fmt.Fprintln(os.Stderr, err)
 	}
 }
