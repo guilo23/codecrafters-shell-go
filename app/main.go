@@ -33,10 +33,12 @@ func main() {
 		if len(commands) == 0 {
 			continue
 		}
-		args := parsePipe(commands)
-		if args != nil {
-			multiForkFunc(args)
+		estagios := parsePipe(commands)
+		if len(estagios) > 1 {
+			multiForkFunc(estagios)
+			reapAuto()
 		} else {
+			commands = estagios[0]
 			var outputTarget io.Writer = os.Stdout
 			var errorTarget io.Writer = os.Stderr
 			var fileToClose *os.File
