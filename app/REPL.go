@@ -162,8 +162,6 @@ func forkFunc(esquerda []string, direita []string) {
 		close(chDireita)
 	}()
 
-	pw.Close()
-
 	<-chEsquerda
 	<-chDireita
 
