@@ -148,33 +148,40 @@ func forkFunc(esquerda []string, direita []string) {
 		fmt.Fprintln(os.Stderr, "Erro ao criar pipe:", err)
 		return
 	}
+	chEsquerda := make(chan struct{})
+	chDireita := make(chan struct{})
 
-	defer pr.Close()
-	defer pw.Close()
+	go func() {
+		forkBuiltin(esquerda, os.Stdin, pw)
+		pw.Close()
+		close(chEsquerda)
+	}()
+	go func() {
+		forkBuiltin(direita, pr, os.Stdout)
+		pr.Close()
+		close(chDireita)
+	}()
 
-	cmdEsquerda := exec.Command(esquerda[0], esquerda[1:]...)
-	cmdEsquerda.Stdin = os.Stdin
-	cmdEsquerda.Stdout = pw
-	cmdEsquerda.Stderr = os.Stderr
-
-	cmdDireita := exec.Command(direita[0], direita[1:]...)
-	cmdDireita.Stdin = pr
-	cmdDireita.Stdout = os.Stdout
-	cmdDireita.Stderr = os.Stderr
-
-	err = cmdEsquerda.Start()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "Erro ao iniciar comando da esquerda:", err)
-		return
-	}
-	err = cmdDireita.Start()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "Erro ao iniciar comando da Direita:", err)
-		return
-	}
 	pw.Close()
 
-	_ = cmdEsquerda.Wait()
-	_ = cmdDireita.Wait()
+}
+func forkBuiltin(args []string, w io.Reader, r io.Writer) {
+	switch args[0] {
+	case "echo":
+		SetEcho(r, args[1:])
+	case "pwd":
+		SetPwd(r, args[1:])
+	case "type":
+		SetType(r, args[1:])
+	default:
+		cmd := exec.Command(args[0], args[1:]...)
+		cmd.Stdin = w
+		cmd.Stdout = r
+		cmd.Stderr = os.Stderr
 
+		err := cmd.Run()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+		}
+	}
 }
