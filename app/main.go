@@ -35,7 +35,7 @@ func main() {
 		}
 		args := parsePipe(commands)
 		if args != nil {
-			forkFunc(args)
+			multiForkFunc(args)
 		} else {
 			var outputTarget io.Writer = os.Stdout
 			var errorTarget io.Writer = os.Stderr

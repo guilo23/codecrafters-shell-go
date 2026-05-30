@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"sort"
 	"strings"
+	"sync"
 )
 
 var builting = map[string]bool{
@@ -142,29 +143,75 @@ func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
 		}
 	}
 }
-func forkFunc(args [][]string) {
-	pr, pw, err := os.Pipe()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "Erro ao criar pipe:", err)
-		return
+
+// func forkFunc(args [][]string) {
+// 	pr, pw, err := os.Pipe()
+// 	if err != nil {
+// 		fmt.Fprintln(os.Stderr, "Erro ao criar pipe:", err)
+// 		return
+// 	}
+// 	chEsquerda := make(chan struct{})
+// 	chDireita := make(chan struct{})
+
+// 	go func() {
+// 		forkBuiltin(args[0][0:], os.Stdin, pw)
+// 		defer pw.Close()
+// 		close(chEsquerda)
+// 	}()
+// 	go func() {
+// 		forkBuiltin(args[1][0:], pr, os.Stdout)
+// 		defer pr.Close()
+// 		close(chDireita)
+// 	}()
+
+// 	<-chEsquerda
+// 	<-chDireita
+
+// }
+func multiForkFunc(estagios [][]string) {
+
+	var inputAtual io.Reader = os.Stdin
+
+	var wg sync.WaitGroup
+
+	numEstagios := len(estagios)
+
+	for i, comando := range estagios {
+
+		var stdinDoEstagio io.Reader = inputAtual
+		var stdoutDoEstagio io.Writer
+
+		var pr *os.File
+		var pw *os.File
+		var err error
+
+		if i < numEstagios-1 {
+			pr, pw, err = os.Pipe()
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "Erro ao criar pipe:", err)
+				return
+			}
+			stdoutDoEstagio = pw
+			inputAtual = pr
+		} else {
+			stdoutDoEstagio = os.Stdout
+		}
+		wg.Add(1)
+		go func(cmdArgs []string, entrada io.Reader, saida io.Writer, escritorDoPipe *os.File) {
+			defer wg.Done()
+
+			forkBuiltin(cmdArgs, entrada, saida)
+
+			if escritorDoPipe != nil {
+				escritorDoPipe.Close()
+			}
+		}(comando, stdinDoEstagio, stdoutDoEstagio, pw)
+
+		if pw != nil {
+			pw.Close()
+		}
 	}
-	chEsquerda := make(chan struct{})
-	chDireita := make(chan struct{})
-
-	go func() {
-		forkBuiltin(args[0][0:], os.Stdin, pw)
-		defer pw.Close()
-		close(chEsquerda)
-	}()
-	go func() {
-		forkBuiltin(args[1][0:], pr, os.Stdout)
-		defer pr.Close()
-		close(chDireita)
-	}()
-
-	<-chEsquerda
-	<-chDireita
-
+	wg.Wait()
 }
 func forkBuiltin(args []string, w io.Reader, r io.Writer) {
 	switch args[0] {
