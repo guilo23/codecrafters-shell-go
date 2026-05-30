@@ -34,7 +34,6 @@ func main() {
 			continue
 		}
 		estagios := parsePipe(commands)
-		fmt.Println(estagios)
 		if len(estagios) > 1 {
 			multiForkFunc(estagios)
 			reapAuto()
