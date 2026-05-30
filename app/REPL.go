@@ -173,6 +173,9 @@ func multiForkFunc(estagios [][]string) {
 	var wg sync.WaitGroup
 	numEstagios := len(estagios)
 
+	// Lista para guardar todos os escritores que o processo pai precisa fechar depois
+	var escritoresParaFechar []*os.File
+
 	for i, comando := range estagios {
 		var stdinDoEstagio io.Reader = inputAtual
 		var stdoutDoEstagio io.Writer
@@ -189,13 +192,13 @@ func multiForkFunc(estagios [][]string) {
 			}
 			stdoutDoEstagio = pw
 			inputAtual = pr
+			
+			// Guardamos para fechar no escopo do pai depois que o loop terminar
+			escritoresParaFechar = append(escritoresParaFechar, pw)
 		} else {
 			stdoutDoEstagio = os.Stdout
 		}
 
-		// === CORREÇÃO CRÍTICA: ISOLAMENTO DE ESCOPO ===
-		// Criamos variáveis locais exclusivas para esta iteração do loop.
-		// Isso impede que o pw.Close() do final do loop feche o cano antes da hora.
 		localComando := comando
 		localStdin := stdinDoEstagio
 		localStdout := stdoutDoEstagio
@@ -207,16 +210,22 @@ func multiForkFunc(estagios [][]string) {
 
 			forkBuiltin(cmdArgs, entrada, saida)
 
+			// O próprio comando fecha a sua saída quando termina
 			if escritorDoPipe != nil {
 				escritorDoPipe.Close()
 			}
 		}(localComando, localStdin, localStdout, localPw)
-
-		// Usamos a variável local isolada para fechar a cópia do processo pai de forma segura
-		if localPw != nil {
-			localPw.Close()
-		}
 	}
+
+	// === O PONTO CHAVE DA CORREÇÃO ===
+	// Agora que TODOS os comandos foram disparados e as cópias dos arquivos foram 
+	// entregues com sucesso para as Goroutines, o processo pai fecha com segurança 
+	// as suas próprias referências.
+	for _, pw := range escritoresParaFechar {
+		pw.Close()
+	}
+
+	// Espera todo mundo terminar
 	wg.Wait()
 }
 func forkBuiltin(args []string, w io.Reader, r io.Writer) {
