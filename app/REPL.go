@@ -169,15 +169,11 @@ func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
 
 // }
 func multiForkFunc(estagios [][]string) {
-
 	var inputAtual io.Reader = os.Stdin
-
 	var wg sync.WaitGroup
-
 	numEstagios := len(estagios)
 
 	for i, comando := range estagios {
-
 		var stdinDoEstagio io.Reader = inputAtual
 		var stdoutDoEstagio io.Writer
 
@@ -196,6 +192,15 @@ func multiForkFunc(estagios [][]string) {
 		} else {
 			stdoutDoEstagio = os.Stdout
 		}
+
+		// === CORREÇÃO CRÍTICA: ISOLAMENTO DE ESCOPO ===
+		// Criamos variáveis locais exclusivas para esta iteração do loop.
+		// Isso impede que o pw.Close() do final do loop feche o cano antes da hora.
+		localComando := comando
+		localStdin := stdinDoEstagio
+		localStdout := stdoutDoEstagio
+		localPw := pw
+
 		wg.Add(1)
 		go func(cmdArgs []string, entrada io.Reader, saida io.Writer, escritorDoPipe *os.File) {
 			defer wg.Done()
@@ -205,10 +210,11 @@ func multiForkFunc(estagios [][]string) {
 			if escritorDoPipe != nil {
 				escritorDoPipe.Close()
 			}
-		}(comando, stdinDoEstagio, stdoutDoEstagio, pw)
+		}(localComando, localStdin, localStdout, localPw)
 
-		if pw != nil {
-			pw.Close()
+		// Usamos a variável local isolada para fechar a cópia do processo pai de forma segura
+		if localPw != nil {
+			localPw.Close()
 		}
 	}
 	wg.Wait()
