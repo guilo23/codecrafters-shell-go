@@ -164,6 +164,9 @@ func forkFunc(esquerda []string, direita []string) {
 
 	pw.Close()
 
+	<-chEsquerda
+	<-chDireita
+
 }
 func forkBuiltin(args []string, w io.Reader, r io.Writer) {
 	switch args[0] {
