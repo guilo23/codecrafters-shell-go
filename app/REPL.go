@@ -21,6 +21,7 @@ var builting = map[string]bool{
 	"complete": true,
 	"jobs":     true,
 	"history":  true,
+	"declare":  true,
 }
 
 type EstagioCmd struct {
