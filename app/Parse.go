@@ -207,4 +207,5 @@ func histFile() {
 			historicoComandos = append(historicoComandos, linha)
 		}
 	}
+	return
 }
