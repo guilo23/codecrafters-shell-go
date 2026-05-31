@@ -187,7 +187,6 @@ func (pw *prefixWriter) Write(p []byte) (n int, err error) {
 }
 func multiForkFunc(estagios [][]string) {
 	numEstagios := len(estagios)
-
 	comandosAoVivo := make([]EstagioCmd, numEstagios)
 	for i, cmd := range estagios {
 		comandosAoVivo[i] = EstagioCmd{Args: cmd}
@@ -196,49 +195,37 @@ func multiForkFunc(estagios [][]string) {
 	comandosAoVivo[0].Stdin = os.Stdin
 	comandosAoVivo[numEstagios-1].Stdout = os.Stdout
 
-	// Listas para o pai limpar as referências dele completamente do Kernel
-	var escritoresParaFechar []*os.File
-	var leitoresParaFechar []*os.File
-
 	for i := 0; i < numEstagios-1; i++ {
 		pr, pw, _ := os.Pipe()
-
-		comandosAoVivo[i].Stdout = pw      // O da esquerda escreve no Pipe
-		comandosAoVivo[i].PipeToClose = pw // GARANTIA: Ele sabe exatamente qual arquivo fechar!
-		comandosAoVivo[i+1].Stdin = pr     // O da direita lê do Pipe
-
-		escritoresParaFechar = append(escritoresParaFechar, pw)
-		leitoresParaFechar = append(leitoresParaFechar, pr) // <--- Guardamos o leitor aqui!
+		comandosAoVivo[i].Stdout = pw
+		comandosAoVivo[i].PipeToClose = pw // goroutine closes write end when done
+		comandosAoVivo[i+1].Stdin = pr
+		// ❌ REMOVED: escritoresParaFechar and leitoresParaFechar
+		// The goroutines own these fds; the parent must NOT touch them.
 	}
 
 	var wg sync.WaitGroup
 	for i := range comandosAoVivo {
 		cmdAtual := comandosAoVivo[i]
-
 		wg.Add(1)
 		go func(c EstagioCmd) {
 			defer wg.Done()
-
 			forkBuiltin(c.Args, c.Stdin, c.Stdout)
-
-			// O próprio estágio fecha sua ponta de escrita assim que termina
+			// Close write end so the next stage sees EOF
 			if c.PipeToClose != nil {
 				c.PipeToClose.Close()
+			}
+			// Also close the read end this stage was reading from
+			// (not needed if it's os.Stdin, which we don't own)
+			if c.Stdin != nil && c.Stdin != os.Stdin {
+				if f, ok := c.Stdin.(*os.File); ok {
+					f.Close()
+				}
 			}
 		}(cmdAtual)
 	}
 
-	// === A LIMPEZA CRUCIAL NO PAI ===
-	// Fechamos os escritores para que os estágios iniciais terminem
-	for _, pw := range escritoresParaFechar {
-		pw.Close()
-	}
-	// Fechamos os leitores no pai para que o sinal de EOF propague até o 'wc'
-	for _, pr := range leitoresParaFechar {
-		pr.Close()
-	}
-
-	wg.Wait()
+	wg.Wait() // just wait — no parent-side fd cleanup needed
 }
 func forkBuiltin(args []string, entrada io.Reader, saida io.Writer) {
 	switch args[0] {
