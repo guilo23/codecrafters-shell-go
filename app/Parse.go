@@ -242,6 +242,7 @@ func parseVariable(line []string) []string {
 	var linhaExpandida []string
 
 	for _, word := range line {
+		eraVaziaOriginalmente := word == ""
 		for {
 			idx := strings.Index(word, "$")
 			if idx == -1 {
@@ -280,11 +281,12 @@ func parseVariable(line []string) []string {
 			valor, existe := declareVariable[nomeVariavel]
 			if !existe {
 				valor = ""
-				linhaExpandida = append(linhaExpandida, valor)
 			}
 			word = word[:idx] + valor + word[fimSubstituicao:]
 		}
-		linhaExpandida = append(linhaExpandida, word)
+		if eraVaziaOriginalmente || word != "" {
+			linhaExpandida = append(linhaExpandida, word)
+		}
 	}
 	return linhaExpandida
 }
