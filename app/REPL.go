@@ -139,6 +139,7 @@ func setHistory(w io.Writer, args []string) {
 	totalEntradas := len(historicoComandos)
 	if args[0] == "-r" {
 		historicoComandos = append(historicoComandos, args[1])
+		return
 	}
 
 	if len(args) > 0 {
