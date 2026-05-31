@@ -13,10 +13,11 @@ var _ = fmt.Print
 var historicoComandos []string
 
 func main() {
+	histFile()
 	rl := ReadlineInit()
 	defer rl.Close()
 	for {
-		histFile()
+
 		line, err := rl.Readline()
 		if err == readline.ErrInterrupt {
 			continue
