@@ -241,23 +241,31 @@ func forkBuiltin(args []string, entrada io.Reader, saida io.Writer) {
 		SetPwd(saida, args[1:])
 	case "type":
 		SetType(saida, args[1:])
-	default:
-		cmd := exec.Command(args[0], args[1:]...)
+	efault:
+		// 1. Força o Go a procurar dinamicamente onde está o executável (ex: "cat")
+		// no PATH real e atualizado que o CodeCrafters acabou de injetar.
+		pathCompleto, err := exec.LookPath(args[0])
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Comando não encontrado no PATH:", args[0])
+			return
+		}
 
-		// === A LINHA SALVADORA ===
-		// Garante que o comando herde o PATH modificado pelo CodeCrafters
+		// 2. Criamos o comando usando o caminho absoluto resolvido pelo LookPath
+		cmd := exec.Command(pathCompleto, args[1:]...)
+
+		// 3. Garante o espelhamento completo do ambiente
 		cmd.Env = os.Environ()
 
 		cmd.Stdin = entrada
 		cmd.Stdout = saida
-		cmd.Stderr = os.Stderr // Se falhar, joga o erro real no log do testador
+		cmd.Stderr = os.Stderr
 
-		err := cmd.Run()
+		err = cmd.Run()
 		if err != nil {
 			if strings.Contains(err.Error(), "broken pipe") {
 				return
 			}
-			fmt.Fprintln(os.Stderr, "Erro ao rodar comando externo:", err)
+			fmt.Fprintln(os.Stderr, "Erro ao executar:", err)
 		}
 	}
 }
