@@ -189,3 +189,7 @@ func parsePipe(line []string) [][]string {
 	}
 	return estagios
 }
+func histFile() {
+	enviroments := os.Environ()
+	println(enviroments)
+}

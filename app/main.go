@@ -13,7 +13,7 @@ var _ = fmt.Print
 var historicoComandos []string
 
 func main() {
-
+	histFile()
 	rl := ReadlineInit()
 	defer rl.Close()
 	for {
