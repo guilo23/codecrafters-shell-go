@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"io"
 	"os"
@@ -137,8 +138,23 @@ func setJobs() {
 func setHistory(w io.Writer, args []string) {
 	inicio := 0
 	totalEntradas := len(historicoComandos)
-	if args[0] == "-r" {
-		historicoComandos = append(historicoComandos, args[1])
+	if len(args) >= 2 && args[0] == "-r" {
+		caminhoArquivo := args[1]
+		file, err := os.Open(caminhoArquivo)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "history: erro ao abrir arquivo:", err)
+			return
+		}
+		defer file.Close()
+
+		scanner := bufio.NewScanner(file)
+		for scanner.Scan() {
+			linha := strings.TrimSpace(scanner.Text())
+
+			if linha != "" {
+				historicoComandos = append(historicoComandos, linha)
+			}
+		}
 		return
 	}
 
