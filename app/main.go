@@ -96,6 +96,7 @@ func main() {
 				fileToClose.Close()
 			}
 			reapAuto()
+			persistFile()
 		}
 	}
 }
