@@ -208,7 +208,7 @@ func setHistory(w io.Writer, args []string) {
 func setDeclare(args []string) {
 	if len(args) >= 2 && args[0] == "-p" {
 		if args[1] != declareVariable[args[1]] {
-			fmt.Println("declare: missing_variable: not found")
+			fmt.Println("declare: %s: not found", args[1])
 		}
 	}
 }
