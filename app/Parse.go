@@ -215,8 +215,8 @@ func persistFile() {
 		return
 	}
 	defer file.Close()
-	for _, cmd := range historicoComandos {
-		fmt.Fprintln(file, cmd)
+	for i := historicoSincronizadoIndex; i < len(historicoComandos); i++ {
+		fmt.Fprintln(file, historicoComandos[i])
 	}
 	historicoSincronizadoIndex = len(historicoComandos)
 	return
