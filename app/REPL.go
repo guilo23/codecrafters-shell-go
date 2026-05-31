@@ -18,13 +18,14 @@ var builting = map[string]bool{
 	"pwd":      true,
 	"complete": true,
 	"jobs":     true,
+	"history":  true,
 }
 
 type EstagioCmd struct {
 	Args        []string
 	Stdin       io.Reader
 	Stdout      io.Writer
-	PipeToClose *os.File // Guardamos a referência pura do arquivo aqui
+	PipeToClose *os.File
 }
 
 var completionRegistry = make(map[string]string)
@@ -39,7 +40,6 @@ func SetType(w io.Writer, args []string) {
 		fmt.Fprintln(os.Stderr, "type: missing argument")
 		return
 	}
-	// Mudados para fmt.Fprintln usando o 'w'
 	if builting[args[0]] {
 		fmt.Fprintln(w, args[0]+" is a shell builtin")
 	} else if path, _ := exec.LookPath(args[0]); path != "" {
@@ -133,6 +133,9 @@ func setJobs() {
 		delete(jobTable, id)
 	}
 }
+func setHistory(){
+	
+}
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
 	if len(args) == 0 {
 		return
@@ -151,40 +154,6 @@ func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
 	}
 }
 
-// func forkFunc(args [][]string) {
-// 	pr, pw, err := os.Pipe()
-// 	if err != nil {
-// 		fmt.Fprintln(os.Stderr, "Erro ao criar pipe:", err)
-// 		return
-// 	}
-// 	chEsquerda := make(chan struct{})
-// 	chDireita := make(chan struct{})
-
-// 	go func() {
-// 		forkBuiltin(args[0][0:], os.Stdin, pw)
-// 		defer pw.Close()
-// 		close(chEsquerda)
-// 	}()
-// 	go func() {
-// 		forkBuiltin(args[1][0:], pr, os.Stdout)
-// 		defer pr.Close()
-// 		close(chDireita)
-// 	}()
-
-// 	<-chEsquerda
-// 	<-chDireita
-
-// }
-type prefixWriter struct {
-	prefix string
-}
-
-// O método Write faz com que o prefixWriter implemente a interface io.Writer.
-// Ele joga tudo no os.Stderr para não interferir nos testes do CodeCrafters.
-func (pw *prefixWriter) Write(p []byte) (n int, err error) {
-	fmt.Fprintf(os.Stderr, "%s%s", pw.prefix, string(p))
-	return len(p), nil
-}
 func multiForkFunc(estagios [][]string) {
 	numEstagios := len(estagios)
 	comandosAoVivo := make([]EstagioCmd, numEstagios)
@@ -198,10 +167,8 @@ func multiForkFunc(estagios [][]string) {
 	for i := 0; i < numEstagios-1; i++ {
 		pr, pw, _ := os.Pipe()
 		comandosAoVivo[i].Stdout = pw
-		comandosAoVivo[i].PipeToClose = pw // goroutine closes write end when done
+		comandosAoVivo[i].PipeToClose = pw
 		comandosAoVivo[i+1].Stdin = pr
-		// ❌ REMOVED: escritoresParaFechar and leitoresParaFechar
-		// The goroutines own these fds; the parent must NOT touch them.
 	}
 
 	var wg sync.WaitGroup
@@ -211,12 +178,9 @@ func multiForkFunc(estagios [][]string) {
 		go func(c EstagioCmd) {
 			defer wg.Done()
 			forkBuiltin(c.Args, c.Stdin, c.Stdout)
-			// Close write end so the next stage sees EOF
 			if c.PipeToClose != nil {
 				c.PipeToClose.Close()
 			}
-			// Also close the read end this stage was reading from
-			// (not needed if it's os.Stdin, which we don't own)
 			if c.Stdin != nil && c.Stdin != os.Stdin {
 				if f, ok := c.Stdin.(*os.File); ok {
 					f.Close()
@@ -225,7 +189,7 @@ func multiForkFunc(estagios [][]string) {
 		}(cmdAtual)
 	}
 
-	wg.Wait() // just wait — no parent-side fd cleanup needed
+	wg.Wait()
 }
 func forkBuiltin(args []string, entrada io.Reader, saida io.Writer) {
 	switch args[0] {
@@ -236,18 +200,13 @@ func forkBuiltin(args []string, entrada io.Reader, saida io.Writer) {
 	case "type":
 		SetType(saida, args[1:])
 	default:
-		// 1. Força o Go a procurar dinamicamente onde está o executável (ex: "cat")
-		// no PATH real e atualizado que o CodeCrafters acabou de injetar.
 		pathCompleto, err := exec.LookPath(args[0])
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "Comando não encontrado no PATH:", args[0])
 			return
 		}
-
-		// 2. Criamos o comando usando o caminho absoluto resolvido pelo LookPath
 		cmd := exec.Command(pathCompleto, args[1:]...)
 
-		// 3. Garante o espelhamento completo do ambiente
 		cmd.Env = os.Environ()
 
 		cmd.Stdin = entrada

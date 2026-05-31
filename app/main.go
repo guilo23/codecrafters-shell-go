@@ -82,6 +82,8 @@ func main() {
 				setComplete(outputTarget, commands[1:])
 			case "jobs":
 				setJobs()
+			case "history":
+				setHistory()
 			default:
 				ExecuteCommand(commands, outputTarget, errorTarget)
 			}
