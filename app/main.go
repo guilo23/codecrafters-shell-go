@@ -98,6 +98,6 @@ func main() {
 			}
 			reapAuto()
 		}
+		persistFile()
 	}
-	persistFile()
 }
