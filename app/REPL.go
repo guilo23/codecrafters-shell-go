@@ -183,9 +183,8 @@ func multiForkFunc(estagios [][]string) {
 	var wg sync.WaitGroup
 	numEstagios := len(estagios)
 
-	// Listas para fechar os arquivos no processo pai após disparar o loop
+	// Guardamos APENAS os escritores (pw) para o pai fechar
 	var escritoresParaFechar []*os.File
-	var leitoresParaFechar []*os.File
 
 	for i, comando := range estagios {
 		var stdinDoEstagio io.Reader = inputAtual
@@ -205,14 +204,11 @@ func multiForkFunc(estagios [][]string) {
 			inputAtual = pr
 
 			escritoresParaFechar = append(escritoresParaFechar, pw)
-			leitoresParaFechar = append(leitoresParaFechar, pr)
+			// REMOVEMOS o pr daqui! O pai não vai rastrear a leitura.
 		} else {
 			stdoutDoEstagio = os.Stdout
 		}
 
-		// === CORREÇÃO 1: ISOLAMENTO REAL DE MEMÓRIA ===
-		// Forçamos a criação de um novo espaço físico na memória para os argumentos.
-		// Isso impede que a goroutine do "cat" seja atropelada pelos argumentos do "wc".
 		localComando := make([]string, len(comando))
 		copy(localComando, comando)
 
@@ -224,16 +220,10 @@ func multiForkFunc(estagios [][]string) {
 		go func(cmdArgs []string, entrada io.Reader, saida io.Writer, escritorDoPipe *os.File, indice int) {
 			defer wg.Done()
 
-			// 1. ANUNCIAR O INÍCIO DO ESTÁGIO (No Stderr, invisível para o teste)
-			fmt.Fprintf(os.Stderr, "\n--- [Estágio %d: %v] ---\n", indice, cmdArgs)
-
-			// 2. CLONAR A ENTRADA: Tudo o que o comando ler, vai printar no terminal com o prefixo "[In]"
+			// Usando os seus inspetores (mantenha se quiser ver passar, ou use direto a forkBuiltin)
 			leitorInspecionado := io.TeeReader(entrada, &prefixWriter{prefix: fmt.Sprintf("[Estágio %d In]: ", indice)})
-
-			// 3. CLONAR A SAÍDA: Tudo o que o comando escrever, vai para o destino real E para o terminal com o prefixo "[Out]"
 			escritorInspecionado := io.MultiWriter(saida, &prefixWriter{prefix: fmt.Sprintf("[Estágio %d Out]: ", indice)})
 
-			// 4. PASSA AS VERSÕES INSPECIONADAS PARA O COMANDO
 			forkBuiltin(cmdArgs, leitorInspecionado, escritorInspecionado)
 
 			if escritorDoPipe != nil {
@@ -242,17 +232,14 @@ func multiForkFunc(estagios [][]string) {
 		}(localComando, localStdin, localStdout, localPw, i)
 	}
 
-	// === CORREÇÃO 2: FECHAMENTO COMPLETO NO PAI ===
-	// O processo pai precisa abrir mão de todas as pontas dos canos criados,
-	// senão os comandos filhos ficam esperando dados eternamente.
+	// === FECHAMENTO EXCLUSIVO DOS ESCRITORES ===
+	// O pai fecha os escritores para sinalizar EOF, mas deixa os leitores intactos
+	// para as Goroutines consumirem com calma.
 	for _, pw := range escritoresParaFechar {
 		pw.Close()
 	}
-	for _, pr := range leitoresParaFechar {
-		pr.Close()
-	}
 
-	// Espera todos os estágios do pipeline terminarem
+	// AGORA SIM! Espera os filhos consumirem tudo em paz
 	wg.Wait()
 }
 func forkBuiltin(args []string, entrada io.Reader, saida io.Writer) {
