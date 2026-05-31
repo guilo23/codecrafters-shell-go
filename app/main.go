@@ -11,7 +11,6 @@ import (
 
 var _ = fmt.Print
 var historicoComandos []string
-var count int
 
 func main() {
 
@@ -45,8 +44,6 @@ func main() {
 			if strings.TrimSpace(line) != "" {
 				historicoComandos = append(historicoComandos, strings.TrimSpace(line))
 			}
-			fmt.Println(count)
-			fmt.Println(commands)
 			var outputTarget io.Writer = os.Stdout
 			var errorTarget io.Writer = os.Stderr
 			var fileToClose *os.File
