@@ -21,9 +21,10 @@ var builting = map[string]bool{
 }
 
 type EstagioCmd struct {
-	Args   []string
-	Stdin  io.Reader
-	Stdout io.Writer
+	Args        []string
+	Stdin       io.Reader
+	Stdout      io.Writer
+	PipeToClose *os.File // Guardamos a referência pura do arquivo aqui
 }
 
 var completionRegistry = make(map[string]string)
@@ -187,48 +188,45 @@ func (pw *prefixWriter) Write(p []byte) (n int, err error) {
 func multiForkFunc(estagios [][]string) {
 	numEstagios := len(estagios)
 
-	// 1. Criamos uma lista de estágios estruturados
 	comandosAoVivo := make([]EstagioCmd, numEstagios)
 	for i, cmd := range estagios {
 		comandosAoVivo[i] = EstagioCmd{Args: cmd}
 	}
 
-	// 2. O primeiro sempre lê do teclado e o último sempre escreve na tela
 	comandosAoVivo[0].Stdin = os.Stdin
 	comandosAoVivo[numEstagios-1].Stdout = os.Stdout
 
 	var escritoresParaFechar []*os.File
 
-	// 3. Interconectamos os vizinhos usando pipes reais do sistema operacional
 	for i := 0; i < numEstagios-1; i++ {
 		pr, pw, _ := os.Pipe()
 
-		comandosAoVivo[i].Stdout = pw  // O da esquerda escreve no Pipe
-		comandosAoVivo[i+1].Stdin = pr // O da direita lê do Pipe
+		comandosAoVivo[i].Stdout = pw      // O da esquerda escreve no Pipe
+		comandosAoVivo[i].PipeToClose = pw // GARANTIA: Ele sabe exatamente qual arquivo fechar!
+		comandosAoVivo[i+1].Stdin = pr     // O da direita lê do Pipe
 
 		escritoresParaFechar = append(escritoresParaFechar, pw)
 	}
 
-	// 4. Disparamos o loop de concorrência sem nenhuma bagunça de variáveis mutáveis
 	var wg sync.WaitGroup
 	for i := range comandosAoVivo {
-		cmdAtual := comandosAoVivo[i] // Cópia local isolada e segura
+		cmdAtual := comandosAoVivo[i]
 
 		wg.Add(1)
 		go func(c EstagioCmd) {
 			defer wg.Done()
 
-			// Executa passando a struct. Acabou a confusão de inverter parâmetros!
 			forkBuiltin(c.Args, c.Stdin, c.Stdout)
 
-			// Se a saída dele era um pipe, ele mesmo fecha quando terminar de escrever
-			if pw, ok := c.Stdout.(*os.File); ok && pw != os.Stdout {
-				pw.Close()
+			// === FECHAMENTO SEGURO E SEM ASSERÇÃO ===
+			// Se este estágio tinha um pipe de saída associado, fecha sem falhar!
+			if c.PipeToClose != nil {
+				c.PipeToClose.Close()
 			}
 		}(cmdAtual)
 	}
 
-	// Processo pai abre mão dos escritores para disparar o EOF em cascata
+	// Processo pai fecha as referências dele
 	for _, pw := range escritoresParaFechar {
 		pw.Close()
 	}
