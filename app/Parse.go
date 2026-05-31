@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"os"
 	"os/exec"
@@ -191,5 +192,19 @@ func parsePipe(line []string) [][]string {
 }
 func histFile() {
 	enviroments := os.Getenv("HISTFILE")
-	println(enviroments)
+	file, err := os.Open(enviroments)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "history: erro ao abrir arquivo:", err)
+		return
+	}
+	defer file.Close()
+
+	scanner := bufio.NewScanner(file)
+	for scanner.Scan() {
+		linha := strings.TrimSpace(scanner.Text())
+
+		if linha != "" {
+			historicoComandos = append(historicoComandos, linha)
+		}
+	}
 }
