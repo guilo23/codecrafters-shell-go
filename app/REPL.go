@@ -138,6 +138,19 @@ func setJobs() {
 func setHistory(w io.Writer, args []string) {
 	inicio := 0
 	totalEntradas := len(historicoComandos)
+	if len(args) >= 2 && args[0] == "-w" {
+		caminhoArquivo := args[1]
+		file, err := os.OpenFile(caminhoArquivo, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "history: erro ao abrir arquivo:", err)
+			return
+		}
+		defer file.Close()
+		for _, cmd := range historicoComandos {
+			fmt.Fprintln(file, cmd)
+		}
+		return
+	}
 	if len(args) >= 2 && args[0] == "-r" {
 		caminhoArquivo := args[1]
 		file, err := os.Open(caminhoArquivo)
