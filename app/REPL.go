@@ -214,7 +214,7 @@ func setDeclare(args []string) {
 	if len(args) >= 2 && args[0] == "-p" {
 		if declareVariable[args[1]] != "" {
 			env := declareVariable[args[1]]
-			fmt.Printf("declare -- %s=\"%s\"", args[1], env)
+			fmt.Printf("declare -- %s=\"%s\"\n", args[1], env)
 		} else {
 			fmt.Printf("declare: %s: not found\n", args[1])
 		}
