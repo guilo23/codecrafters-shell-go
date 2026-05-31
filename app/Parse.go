@@ -280,6 +280,7 @@ func parseVariable(line []string) []string {
 			valor, existe := declareVariable[nomeVariavel]
 			if !existe {
 				valor = ""
+				linhaExpandida = append(linhaExpandida, valor)
 			}
 			word = word[:idx] + valor + word[fimSubstituicao:]
 		}
