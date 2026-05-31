@@ -206,5 +206,18 @@ func histFile() {
 			historicoComandos = append(historicoComandos, linha)
 		}
 	}
+	historicoSincronizadoIndex = len(historicoComandos)
+}
+func persistFile() {
+	enviroments := os.Getenv("HISTFILE")
+	file, err := os.OpenFile(enviroments, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0644)
+	if err != nil {
+		return
+	}
+	defer file.Close()
+	for _, cmd := range historicoComandos {
+		fmt.Fprintln(file, cmd)
+	}
+	historicoSincronizadoIndex = len(historicoComandos)
 	return
 }
