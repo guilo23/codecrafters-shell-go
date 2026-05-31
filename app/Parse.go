@@ -226,14 +226,10 @@ func idValido(nome string) bool {
 	if len(nome) == 0 {
 		return false
 	}
-
-	// 1. O primeiro caractere PRECISA ser uma letra ou underline (_)
 	primeiro := rune(nome[0])
 	if !unicode.IsLetter(primeiro) && primeiro != '_' {
 		return false
 	}
-
-	// 2. O resto do nome só pode ter letras, números ou underline
 	for _, char := range nome[1:] {
 		if !unicode.IsLetter(char) && !unicode.IsDigit(char) && char != '_' {
 			return false
@@ -241,4 +237,28 @@ func idValido(nome string) bool {
 	}
 
 	return true
+}
+func parseVariable(line []string) []string {
+	var linhaExpandida []string
+
+	for _, word := range line {
+		if len(word) == 0 {
+			linhaExpandida = append(linhaExpandida, word)
+			continue
+		}
+		if word[0] == '$' {
+			nomeVariavel := word[1:]
+			valor, existe := declareVariable[nomeVariavel]
+
+			if existe {
+				linhaExpandida = append(linhaExpandida, valor)
+			} else {
+				linhaExpandida = append(linhaExpandida, "")
+			}
+		} else {
+			linhaExpandida = append(linhaExpandida, word)
+		}
+	}
+
+	return linhaExpandida
 }

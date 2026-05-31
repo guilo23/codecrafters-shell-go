@@ -72,6 +72,14 @@ func main() {
 				Background(commands)
 				continue
 			}
+			commands, err := ParseInput(comandoTratado)
+			if err != nil {
+			}
+			commands = parseVariable(commands)
+
+			if len(commands) == 0 {
+				continue
+			}
 
 			switch commands[0] {
 			case "exit":
