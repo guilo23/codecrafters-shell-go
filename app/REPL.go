@@ -168,6 +168,16 @@ func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
 // 	<-chDireita
 
 // }
+type prefixWriter struct {
+	prefix string
+}
+
+// O método Write faz com que o prefixWriter implemente a interface io.Writer.
+// Ele joga tudo no os.Stderr para não interferir nos testes do CodeCrafters.
+func (pw *prefixWriter) Write(p []byte) (n int, err error) {
+	fmt.Fprintf(os.Stderr, "%s%s", pw.prefix, string(p))
+	return len(p), nil
+}
 func multiForkFunc(estagios [][]string) {
 	var inputAtual io.Reader = os.Stdin
 	var wg sync.WaitGroup
@@ -211,16 +221,25 @@ func multiForkFunc(estagios [][]string) {
 		localPw := pw
 
 		wg.Add(1)
-		go func(cmdArgs []string, entrada io.Reader, saida io.Writer, escritorDoPipe *os.File) {
+		go func(cmdArgs []string, entrada io.Reader, saida io.Writer, escritorDoPipe *os.File, indice int) {
 			defer wg.Done()
 
-			forkBuiltin(cmdArgs, entrada, saida)
-			fmt.Println(cmdArgs, entrada, saida)
+			// 1. ANUNCIAR O INÍCIO DO ESTÁGIO (No Stderr, invisível para o teste)
+			fmt.Fprintf(os.Stderr, "\n--- [Estágio %d: %v] ---\n", indice, cmdArgs)
+
+			// 2. CLONAR A ENTRADA: Tudo o que o comando ler, vai printar no terminal com o prefixo "[In]"
+			leitorInspecionado := io.TeeReader(entrada, &prefixWriter{prefix: fmt.Sprintf("[Estágio %d In]: ", indice)})
+
+			// 3. CLONAR A SAÍDA: Tudo o que o comando escrever, vai para o destino real E para o terminal com o prefixo "[Out]"
+			escritorInspecionado := io.MultiWriter(saida, &prefixWriter{prefix: fmt.Sprintf("[Estágio %d Out]: ", indice)})
+
+			// 4. PASSA AS VERSÕES INSPECIONADAS PARA O COMANDO
+			forkBuiltin(cmdArgs, leitorInspecionado, escritorInspecionado)
 
 			if escritorDoPipe != nil {
 				escritorDoPipe.Close()
 			}
-		}(localComando, localStdin, localStdout, localPw)
+		}(localComando, localStdin, localStdout, localPw, i)
 	}
 
 	// === CORREÇÃO 2: FECHAMENTO COMPLETO NO PAI ===
