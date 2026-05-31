@@ -247,15 +247,31 @@ func parseVariable(line []string) []string {
 			if idx == -1 {
 				break
 			}
-			inicioNome := idx + 1
-			fimNome := inicioNome
-			for fimNome < len(word) {
-				char := rune(word[fimNome])
-				if unicode.IsLetter(char) || unicode.IsDigit(char) || char == '_' {
-					fimNome++
-				} else {
+			if idx+1 >= len(word) {
+				break
+			}
+			var inicioNome, fimNome, fimSubstituicao int
+			comChaves := word[idx+1] == '{'
+			if comChaves {
+				inicioNome = idx + 2
+				idxChaveFechada := strings.Index(word[inicioNome:], "}")
+				if idxChaveFechada == -1 {
 					break
 				}
+				fimNome = inicioNome + idxChaveFechada
+				fimSubstituicao = fimNome + 1
+			} else {
+				inicioNome = idx + 1
+				fimNome = inicioNome
+				for fimNome < len(word) {
+					char := rune(word[fimNome])
+					if unicode.IsLetter(char) || unicode.IsDigit(char) || char == '_' {
+						fimNome++
+					} else {
+						break
+					}
+				}
+				fimSubstituicao = fimNome
 			}
 			if inicioNome == fimNome {
 				break
@@ -265,10 +281,9 @@ func parseVariable(line []string) []string {
 			if !existe {
 				valor = ""
 			}
-			word = word[:idx] + valor + word[fimNome:]
+			word = word[:idx] + valor + word[fimSubstituicao:]
 		}
 		linhaExpandida = append(linhaExpandida, word)
 	}
-
 	return linhaExpandida
 }
