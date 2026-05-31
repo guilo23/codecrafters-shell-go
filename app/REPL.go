@@ -250,17 +250,20 @@ func forkBuiltin(args []string, entrada io.Reader, saida io.Writer) {
 	default:
 		cmd := exec.Command(args[0], args[1:]...)
 
-		// Vinculação direta e sem margem para erros de inversão:
+		// === A LINHA SALVADORA ===
+		// Garante que o comando herde o PATH modificado pelo CodeCrafters
+		cmd.Env = os.Environ()
+
 		cmd.Stdin = entrada
 		cmd.Stdout = saida
-		cmd.Stderr = os.Stderr
+		cmd.Stderr = os.Stderr // Se falhar, joga o erro real no log do testador
 
 		err := cmd.Run()
 		if err != nil {
 			if strings.Contains(err.Error(), "broken pipe") {
 				return
 			}
-			fmt.Fprintln(os.Stderr, err)
+			fmt.Fprintln(os.Stderr, "Erro ao rodar comando externo:", err)
 		}
 	}
 }
