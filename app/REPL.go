@@ -137,6 +137,9 @@ func setJobs() {
 func setHistory(w io.Writer, args []string) {
 	inicio := 0
 	totalEntradas := len(historicoComandos)
+	if args[0] == "-r" {
+		historicoComandos = append(historicoComandos, args[1])
+	}
 
 	if len(args) > 0 {
 		limite, err := strconv.Atoi(args[0])
