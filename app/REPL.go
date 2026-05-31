@@ -204,11 +204,11 @@ func multiForkFunc(estagios [][]string) {
 			inputAtual = pr
 
 			escritoresParaFechar = append(escritoresParaFechar, pw)
-			// REMOVEMOS o pr daqui! O pai não vai rastrear a leitura.
 		} else {
 			stdoutDoEstagio = os.Stdout
 		}
 
+		// Isolamento de memória dos argumentos
 		localComando := make([]string, len(comando))
 		copy(localComando, comando)
 
@@ -217,29 +217,26 @@ func multiForkFunc(estagios [][]string) {
 		localPw := pw
 
 		wg.Add(1)
-		go func(cmdArgs []string, entrada io.Reader, saida io.Writer, escritorDoPipe *os.File, indice int) {
+		go func(cmdArgs []string, entrada io.Reader, saida io.Writer, escritorDoPipe *os.File) {
 			defer wg.Done()
 
-			// Usando os seus inspetores (mantenha se quiser ver passar, ou use direto a forkBuiltin)
-			leitorInspecionado := io.TeeReader(entrada, &prefixWriter{prefix: fmt.Sprintf("[Estágio %d In]: ", indice)})
-			escritorInspecionado := io.MultiWriter(saida, &prefixWriter{prefix: fmt.Sprintf("[Estágio %d Out]: ", indice)})
-
-			forkBuiltin(cmdArgs, leitorInspecionado, escritorInspecionado)
+			// === FLUXO DIRETO E SEGURO ===
+			// Passamos os descritores de arquivos puros e originais.
+			// Sem wrappers complexos que confundem o os/exec.
+			forkBuiltin(cmdArgs, entrada, saida)
 
 			if escritorDoPipe != nil {
 				escritorDoPipe.Close()
 			}
-		}(localComando, localStdin, localStdout, localPw, i)
+		}(localComando, localStdin, localStdout, localPw)
 	}
 
-	// === FECHAMENTO EXCLUSIVO DOS ESCRITORES ===
-	// O pai fecha os escritores para sinalizar EOF, mas deixa os leitores intactos
-	// para as Goroutines consumirem com calma.
+	// O pai fecha os escritores imediatamente para liberar o sinal de EOF em cascata
 	for _, pw := range escritoresParaFechar {
 		pw.Close()
 	}
 
-	// AGORA SIM! Espera os filhos consumirem tudo em paz
+	// Espera todos os processos paralelos terminarem sincronizados
 	wg.Wait()
 }
 func forkBuiltin(args []string, entrada io.Reader, saida io.Writer) {
