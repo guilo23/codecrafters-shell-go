@@ -20,6 +20,12 @@ var builting = map[string]bool{
 	"jobs":     true,
 }
 
+type EstagioCmd struct {
+	Args   []string
+	Stdin  io.Reader
+	Stdout io.Writer
+}
+
 var completionRegistry = make(map[string]string)
 var freeJobs []int
 
@@ -179,64 +185,54 @@ func (pw *prefixWriter) Write(p []byte) (n int, err error) {
 	return len(p), nil
 }
 func multiForkFunc(estagios [][]string) {
-	var inputAtual io.Reader = os.Stdin
-	var wg sync.WaitGroup
 	numEstagios := len(estagios)
 
-	// Guardamos APENAS os escritores (pw) para o pai fechar
-	var escritoresParaFechar []*os.File
-
-	for i, comando := range estagios {
-		var stdinDoEstagio io.Reader = inputAtual
-		var stdoutDoEstagio io.Writer
-
-		var pr *os.File
-		var pw *os.File
-		var err error
-
-		if i < numEstagios-1 {
-			pr, pw, err = os.Pipe()
-			if err != nil {
-				fmt.Fprintln(os.Stderr, "Erro ao criar pipe:", err)
-				return
-			}
-			stdoutDoEstagio = pw
-			inputAtual = pr
-
-			escritoresParaFechar = append(escritoresParaFechar, pw)
-		} else {
-			stdoutDoEstagio = os.Stdout
-		}
-
-		// Isolamento de memória dos argumentos
-		localComando := make([]string, len(comando))
-		copy(localComando, comando)
-
-		localStdin := stdinDoEstagio
-		localStdout := stdoutDoEstagio
-		localPw := pw
-
-		wg.Add(1)
-		go func(cmdArgs []string, entrada io.Reader, saida io.Writer, escritorDoPipe *os.File) {
-			defer wg.Done()
-
-			// === FLUXO DIRETO E SEGURO ===
-			// Passamos os descritores de arquivos puros e originais.
-			// Sem wrappers complexos que confundem o os/exec.
-			forkBuiltin(cmdArgs, entrada, saida)
-
-			if escritorDoPipe != nil {
-				escritorDoPipe.Close()
-			}
-		}(localComando, localStdin, localStdout, localPw)
+	// 1. Criamos uma lista de estágios estruturados
+	comandosAoVivo := make([]EstagioCmd, numEstagios)
+	for i, cmd := range estagios {
+		comandosAoVivo[i] = EstagioCmd{Args: cmd}
 	}
 
-	// O pai fecha os escritores imediatamente para liberar o sinal de EOF em cascata
+	// 2. O primeiro sempre lê do teclado e o último sempre escreve na tela
+	comandosAoVivo[0].Stdin = os.Stdin
+	comandosAoVivo[numEstagios-1].Stdout = os.Stdout
+
+	var escritoresParaFechar []*os.File
+
+	// 3. Interconectamos os vizinhos usando pipes reais do sistema operacional
+	for i := 0; i < numEstagios-1; i++ {
+		pr, pw, _ := os.Pipe()
+
+		comandosAoVivo[i].Stdout = pw  // O da esquerda escreve no Pipe
+		comandosAoVivo[i+1].Stdin = pr // O da direita lê do Pipe
+
+		escritoresParaFechar = append(escritoresParaFechar, pw)
+	}
+
+	// 4. Disparamos o loop de concorrência sem nenhuma bagunça de variáveis mutáveis
+	var wg sync.WaitGroup
+	for i := range comandosAoVivo {
+		cmdAtual := comandosAoVivo[i] // Cópia local isolada e segura
+
+		wg.Add(1)
+		go func(c EstagioCmd) {
+			defer wg.Done()
+
+			// Executa passando a struct. Acabou a confusão de inverter parâmetros!
+			forkBuiltin(c.Args, c.Stdin, c.Stdout)
+
+			// Se a saída dele era um pipe, ele mesmo fecha quando terminar de escrever
+			if pw, ok := c.Stdout.(*os.File); ok && pw != os.Stdout {
+				pw.Close()
+			}
+		}(cmdAtual)
+	}
+
+	// Processo pai abre mão dos escritores para disparar o EOF em cascata
 	for _, pw := range escritoresParaFechar {
 		pw.Close()
 	}
 
-	// Espera todos os processos paralelos terminarem sincronizados
 	wg.Wait()
 }
 func forkBuiltin(args []string, entrada io.Reader, saida io.Writer) {
