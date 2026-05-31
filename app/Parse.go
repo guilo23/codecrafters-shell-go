@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"sort"
 	"strings"
+	"unicode"
 )
 
 type Job struct {
@@ -220,4 +221,24 @@ func persistFile() {
 	}
 	historicoSincronizadoIndex = len(historicoComandos)
 	return
+}
+func idValido(nome string) bool {
+	if len(nome) == 0 {
+		return false
+	}
+
+	// 1. O primeiro caractere PRECISA ser uma letra ou underline (_)
+	primeiro := rune(nome[0])
+	if !unicode.IsLetter(primeiro) && primeiro != '_' {
+		return false
+	}
+
+	// 2. O resto do nome só pode ter letras, números ou underline
+	for _, char := range nome[1:] {
+		if !unicode.IsLetter(char) && !unicode.IsDigit(char) && char != '_' {
+			return false
+		}
+	}
+
+	return true
 }

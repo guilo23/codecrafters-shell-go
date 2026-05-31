@@ -206,10 +206,13 @@ func setHistory(w io.Writer, args []string) {
 	}
 }
 func setDeclare(args []string) {
-
 	if len(args) == 1 {
 		env := strings.SplitN(args[0], "=", 2)
-		declareVariable[env[0]] = env[1]
+		if idValido(env[0]) {
+			declareVariable[env[0]] = env[1]
+		} else {
+			fmt.Printf("declare: `%s=%s': not a valid identifier\n", env[0], env[1])
+		}
 	}
 	if len(args) >= 2 && args[0] == "-p" {
 		if declareVariable[args[1]] != "" {
