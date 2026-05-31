@@ -75,6 +75,7 @@ func main() {
 
 			switch commands[0] {
 			case "exit":
+				persistFile()
 				os.Exit(0)
 			case "pwd":
 				SetPwd(outputTarget, commands[1:])
@@ -98,6 +99,5 @@ func main() {
 			}
 			reapAuto()
 		}
-		persistFile()
 	}
 }
