@@ -91,6 +91,8 @@ func main() {
 				setJobs()
 			case "history":
 				setHistory(outputTarget, commands[1:])
+			case "declare":
+				setDeclare(commands[1:])
 			default:
 				ExecuteCommand(commands, outputTarget, errorTarget)
 			}

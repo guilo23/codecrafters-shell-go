@@ -34,6 +34,7 @@ type EstagioCmd struct {
 var completionRegistry = make(map[string]string)
 var freeJobs []int
 var historicoSincronizadoIndex int
+var declareVariable = make(map[string]string)
 
 func SetEcho(w io.Writer, args []string) {
 	fmt.Fprintln(w, strings.Join(args, " "))
@@ -189,7 +190,6 @@ func setHistory(w io.Writer, args []string) {
 		historicoSincronizadoIndex = len(historicoComandos)
 		return
 	}
-
 	if len(args) > 0 {
 		limite, err := strconv.Atoi(args[0])
 		if err == nil && limite > 0 {
@@ -203,6 +203,13 @@ func setHistory(w io.Writer, args []string) {
 	}
 	for i := inicio; i < totalEntradas; i++ {
 		fmt.Fprintf(w, "  %5d  %s\n", i+1, historicoComandos[i])
+	}
+}
+func setDeclare(args []string) {
+	if len(args) >= 2 && args[0] == "-p" {
+		if args[1] != declareVariable[args[1]] {
+			fmt.println("declare: missing_variable: not found")
+		}
 	}
 }
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
