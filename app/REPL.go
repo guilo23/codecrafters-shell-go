@@ -241,7 +241,7 @@ func forkBuiltin(args []string, entrada io.Reader, saida io.Writer) {
 		SetPwd(saida, args[1:])
 	case "type":
 		SetType(saida, args[1:])
-	efault:
+	default:
 		// 1. Força o Go a procurar dinamicamente onde está o executável (ex: "cat")
 		// no PATH real e atualizado que o CodeCrafters acabou de injetar.
 		pathCompleto, err := exec.LookPath(args[0])
