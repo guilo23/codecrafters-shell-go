@@ -215,6 +215,7 @@ func multiForkFunc(estagios [][]string) {
 			defer wg.Done()
 
 			forkBuiltin(cmdArgs, entrada, saida)
+			fmt.Println(cmdArgs, entrada, saida)
 
 			if escritorDoPipe != nil {
 				escritorDoPipe.Close()
