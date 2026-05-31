@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -133,9 +134,23 @@ func setJobs() {
 		delete(jobTable, id)
 	}
 }
-func setHistory() {
-	for i, cmd := range historicoComandos {
-		fmt.Printf("%d  %s\n", i+1, cmd)
+func setHistory(w io.Writer, args []string) {
+	inicio := 0
+	totalEntradas := len(historicoComandos)
+
+	if len(args) > 0 {
+		limite, err := strconv.Atoi(args[0])
+		if err == nil && limite > 0 {
+
+			inicio = totalEntradas - limite
+
+			if inicio < 0 {
+				inicio = 0
+			}
+		}
+	}
+	for i := inicio; i < totalEntradas; i++ {
+		fmt.Fprintf(w, "  %5d  %s\n", i+1, historicoComandos[i])
 	}
 }
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
