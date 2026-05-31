@@ -20,7 +20,6 @@ func ReadlineInit() *readline.Instance {
 	rl, err := readline.NewEx(&readline.Config{
 		Prompt:          "$ ",
 		AutoComplete:    &validadorTabCompleter{},
-		HistoryFile:     "/tmp/readline_history.tmp",
 		InterruptPrompt: "^C",
 	})
 	if err != nil {
