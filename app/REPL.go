@@ -196,7 +196,9 @@ func multiForkFunc(estagios [][]string) {
 	comandosAoVivo[0].Stdin = os.Stdin
 	comandosAoVivo[numEstagios-1].Stdout = os.Stdout
 
+	// Listas para o pai limpar as referências dele completamente do Kernel
 	var escritoresParaFechar []*os.File
+	var leitoresParaFechar []*os.File
 
 	for i := 0; i < numEstagios-1; i++ {
 		pr, pw, _ := os.Pipe()
@@ -206,6 +208,7 @@ func multiForkFunc(estagios [][]string) {
 		comandosAoVivo[i+1].Stdin = pr     // O da direita lê do Pipe
 
 		escritoresParaFechar = append(escritoresParaFechar, pw)
+		leitoresParaFechar = append(leitoresParaFechar, pr) // <--- Guardamos o leitor aqui!
 	}
 
 	var wg sync.WaitGroup
@@ -218,17 +221,21 @@ func multiForkFunc(estagios [][]string) {
 
 			forkBuiltin(c.Args, c.Stdin, c.Stdout)
 
-			// === FECHAMENTO SEGURO E SEM ASSERÇÃO ===
-			// Se este estágio tinha um pipe de saída associado, fecha sem falhar!
+			// O próprio estágio fecha sua ponta de escrita assim que termina
 			if c.PipeToClose != nil {
 				c.PipeToClose.Close()
 			}
 		}(cmdAtual)
 	}
 
-	// Processo pai fecha as referências dele
+	// === A LIMPEZA CRUCIAL NO PAI ===
+	// Fechamos os escritores para que os estágios iniciais terminem
 	for _, pw := range escritoresParaFechar {
 		pw.Close()
+	}
+	// Fechamos os leitores no pai para que o sinal de EOF propague até o 'wc'
+	for _, pr := range leitoresParaFechar {
+		pr.Close()
 	}
 
 	wg.Wait()
