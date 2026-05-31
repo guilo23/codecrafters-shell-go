@@ -134,8 +134,8 @@ func setJobs() {
 	}
 }
 func setHistory() {
-	for i := range commandsRegistrados {
-		fmt.Printf("%d  %s\n", i, commandsRegistrados[i])
+	for i, cmd := range historicoComandos {
+		fmt.Printf("%d  %s\n", i+1, cmd)
 	}
 }
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {

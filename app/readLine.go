@@ -14,7 +14,6 @@ import (
 )
 
 var comandosValidos = []string{"echo", "exit"}
-var count int
 
 func ReadlineInit() *readline.Instance {
 

@@ -4,12 +4,14 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 
 	"github.com/chzyer/readline"
 )
 
 var _ = fmt.Print
-var commandsRegistrados = make(map[int][]string)
+var historicoComandos []string
+var count int
 
 func main() {
 
@@ -39,9 +41,10 @@ func main() {
 			multiForkFunc(estagios)
 			reapAuto()
 		} else {
-
 			commands = estagios[0]
-			commandsRegistrados[count+1] = commands
+			if strings.TrimSpace(line) != "" {
+				historicoComandos = append(historicoComandos, strings.TrimSpace(line))
+			}
 			fmt.Println(count)
 			fmt.Println(commands)
 			var outputTarget io.Writer = os.Stdout
