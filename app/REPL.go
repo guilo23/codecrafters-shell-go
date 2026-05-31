@@ -32,6 +32,7 @@ type EstagioCmd struct {
 
 var completionRegistry = make(map[string]string)
 var freeJobs []int
+var historicoSincronizadoIndex int
 
 func SetEcho(w io.Writer, args []string) {
 	fmt.Fprintln(w, strings.Join(args, " "))
@@ -146,9 +147,11 @@ func setHistory(w io.Writer, args []string) {
 			return
 		}
 		defer file.Close()
+
 		for _, cmd := range historicoComandos {
 			fmt.Fprintln(file, cmd)
 		}
+		historicoSincronizadoIndex = len(historicoComandos)
 		return
 	}
 	if len(args) >= 2 && args[0] == "-w" {
@@ -162,6 +165,7 @@ func setHistory(w io.Writer, args []string) {
 		for _, cmd := range historicoComandos {
 			fmt.Fprintln(file, cmd)
 		}
+		historicoSincronizadoIndex = len(historicoComandos)
 		return
 	}
 	if len(args) >= 2 && args[0] == "-r" {
@@ -181,6 +185,7 @@ func setHistory(w io.Writer, args []string) {
 				historicoComandos = append(historicoComandos, linha)
 			}
 		}
+		historicoSincronizadoIndex = len(historicoComandos)
 		return
 	}
 
