@@ -242,22 +242,32 @@ func parseVariable(line []string) []string {
 	var linhaExpandida []string
 
 	for _, word := range line {
-		if len(word) == 0 {
-			linhaExpandida = append(linhaExpandida, word)
-			continue
-		}
-		if word[0] == '$' {
-			nomeVariavel := word[1:]
-			valor, existe := declareVariable[nomeVariavel]
-
-			if existe {
-				linhaExpandida = append(linhaExpandida, valor)
-			} else {
-				linhaExpandida = append(linhaExpandida, "")
+		for {
+			idx := strings.Index(word, "$")
+			if idx == -1 {
+				break
 			}
-		} else {
-			linhaExpandida = append(linhaExpandida, word)
+			inicioNome := idx + 1
+			fimNome := inicioNome
+			for fimNome < len(word) {
+				char := rune(word[fimNome])
+				if unicode.IsLetter(char) || unicode.IsDigit(char) || char == '_' {
+					fimNome++
+				} else {
+					break
+				}
+			}
+			if inicioNome == fimNome {
+				break
+			}
+			nomeVariavel := word[inicioNome:fimNome]
+			valor, existe := declareVariable[nomeVariavel]
+			if !existe {
+				valor = ""
+			}
+			word = word[:idx] + valor + word[fimNome:]
 		}
+		linhaExpandida = append(linhaExpandida, word)
 	}
 
 	return linhaExpandida
