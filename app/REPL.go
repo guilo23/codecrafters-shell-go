@@ -133,8 +133,10 @@ func setJobs() {
 		delete(jobTable, id)
 	}
 }
-func setHistory(){
-	
+func setHistory() {
+	for i := range commandsRegistrados {
+		fmt.Printf("%d  %s\n", i, commandsRegistrados[i])
+	}
 }
 func ExecuteCommand(args []string, stdout io.Writer, stderr io.Writer) {
 	if len(args) == 0 {

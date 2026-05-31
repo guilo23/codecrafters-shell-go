@@ -18,7 +18,6 @@ type Job struct {
 
 var jobTable = make(map[int]Job)
 var jobsParaRemover []int
-
 var jobCount int
 
 func ParseInput(input string) ([]string, error) {

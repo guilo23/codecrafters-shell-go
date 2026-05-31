@@ -9,6 +9,7 @@ import (
 )
 
 var _ = fmt.Print
+var commandsRegistrados = make(map[int][]string)
 
 func main() {
 
@@ -38,7 +39,9 @@ func main() {
 			multiForkFunc(estagios)
 			reapAuto()
 		} else {
+
 			commands = estagios[0]
+			commandsRegistrados[count+1] = commands
 			var outputTarget io.Writer = os.Stdout
 			var errorTarget io.Writer = os.Stderr
 			var fileToClose *os.File
