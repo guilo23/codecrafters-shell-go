@@ -42,6 +42,8 @@ func main() {
 
 			commands = estagios[0]
 			commandsRegistrados[count+1] = commands
+			fmt.Println(count)
+			fmt.Println(commands)
 			var outputTarget io.Writer = os.Stdout
 			var errorTarget io.Writer = os.Stderr
 			var fileToClose *os.File
