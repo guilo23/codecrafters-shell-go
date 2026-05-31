@@ -192,6 +192,7 @@ func parsePipe(line []string) [][]string {
 }
 func histFile() {
 	enviroments := os.Getenv("HISTFILE")
+	fmt.Print(enviroments)
 	file, err := os.Open(enviroments)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "history: erro ao abrir arquivo:", err)
