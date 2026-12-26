@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: go vet ./app
+      - run: go build -o /tmp/shell ./app
+      - name: Pipe, variável e redirecionamento
+        run: |
+          cd "$(mktemp -d)"
+          printf '%s\n' 'echo ola | tr a-z A-Z' 'declare X=5' 'echo ${X}b > saida.txt' 'exit' | /tmp/shell | grep OLA
+          grep 5b saida.txt
